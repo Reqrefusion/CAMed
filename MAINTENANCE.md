@@ -20,6 +20,18 @@ enable camera synchronization and reduce the maintenance needed for line seeking
   CAMed could seek to the last step of the final command generated from the
   selected line and remove its duplicate step calculations.
 
+## Local quality checks
+
+From the add-on root, install the development tools and run the same checks as
+the GitHub workflow.
+
+```text
+python -m pip install --group dev
+ruff check .
+ruff format --check .
+bandit -q -r freecad
+```
+
 ## Tests
 
 Run the Python tests from the add-on root.

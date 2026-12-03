@@ -3,10 +3,11 @@ Run with the FreeCAD distribution's python.exe and tests/run_freecad_checks.py.
 """
 
 import os
-from pathlib import Path
 import tempfile
 import unittest
-from freecad.camed.program_backend import persist_source, apply_preview
+from pathlib import Path
+
+from freecad.camed.program_backend import apply_preview, persist_source
 from freecad.camed.validation import preview
 
 
@@ -30,10 +31,10 @@ class FreeCADRuntimeTests(unittest.TestCase):
         self.names = [self.doc.Name]
         self.doc.UndoMode = 1
         self.op = self.doc.addObject('App::FeaturePython', 'Program')
-        self.op.addProperty('App::PropertyString', 'LiveEditorSource')
+        self.op.addProperty('App::PropertyString', 'GCodeSource')
         self.op.addProperty('App::PropertyStringList', 'Gcode')
         self.op.Proxy = FeatureProbe()
-        self.op.LiveEditorSource = 'G1 X1 F100'
+        self.op.GCodeSource = 'G1 X1 F100'
         self.op.Gcode = ['G1 X1 F100']
         self.doc.recompute()
         self.doc.clearUndos()
@@ -49,7 +50,7 @@ class FreeCADRuntimeTests(unittest.TestCase):
         self.op.Proxy.errors = ['forced recompute failure']
         with self.assertRaises(ValueError):
             apply_preview(self.op, None, preview(source))
-        self.assertEqual(self.op.LiveEditorSource, source)
+        self.assertEqual(self.op.GCodeSource, source)
         self.assertEqual(list(self.op.Gcode), ['G1 X1 F100'])
         self.assertFalse(self.doc.HasPendingTransaction)
         with tempfile.TemporaryDirectory() as folder:
@@ -59,7 +60,7 @@ class FreeCADRuntimeTests(unittest.TestCase):
             self.app.closeDocument(name)
             restored = self.app.openDocument(filename)
             self.names.append(restored.Name)
-            self.assertEqual(restored.getObject('Program').LiveEditorSource, source)
+            self.assertEqual(restored.getObject('Program').GCodeSource, source)
             self.assertEqual(list(restored.getObject('Program').Gcode), ['G1 X1 F100'])
 
     def test_success_updates_native_path_without_rewriting_source(self):
@@ -67,7 +68,7 @@ class FreeCADRuntimeTests(unittest.TestCase):
         persist_source(self.op, source)
         result = preview(source)
         apply_preview(self.op, None, result)
-        self.assertEqual(self.op.LiveEditorSource, source)
+        self.assertEqual(self.op.GCodeSource, source)
         self.assertEqual(list(self.op.Gcode), ['G1 X2 F100', 'G1 X5 F100'])
         self.assertFalse(self.doc.HasPendingTransaction)
         self.assertFalse(persist_source(self.op, source))
@@ -81,7 +82,7 @@ class FreeCADRuntimeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             apply_preview(self.op, None, preview('G1 X50 F100'))
         self.assertTrue(self.doc.HasPendingTransaction)
-        self.assertEqual(self.op.LiveEditorSource, 'G1 X1 F100')
+        self.assertEqual(self.op.GCodeSource, 'G1 X1 F100')
         self.doc.abortTransaction()
 
     def test_actual_native_drill_generator_and_expander_stay_connected(self):
@@ -101,21 +102,29 @@ class FreeCADRuntimeTests(unittest.TestCase):
         from freecad.camed.validation import preview
 
         spec = CycleSpec(
-            cycle=82, holes=((12.12345, -8.98765),), depth=-5.34567,
-            retract=2.11111, clearance=5.43219, feed=120.12367, dwell=0.56789,
+            cycle=82,
+            holes=((12.12345, -8.98765),),
+            depth=-5.34567,
+            retract=2.11111,
+            clearance=5.43219,
+            feed=120.12367,
+            dwell=0.56789,
         )
         block = build_block(spec)
         self.assertEqual(block.splitlines().count('G0 Z5.432'), 2)
         line = next(line for line in block.splitlines() if line.startswith('G82 '))
         self.assertNotRegex(line, r"\.\d{4,}")
         values, _, _ = parse_words(line, 1)
-        self.assertEqual(values, {'X': 12.123, 'Y': -8.988, 'Z': -5.346, 'R': 2.111, 'F': 120.124, 'P': 0.568})
+        self.assertEqual(
+            values, {'X': 12.123, 'Y': -8.988, 'Z': -5.346, 'R': 2.111, 'F': 120.124, 'P': 0.568}
+        )
         self.assertIsNone(preview(block).error)
 
     def test_native_path_command_selection_maps_expanded_cycles_and_tool_sections(self):
         import Path as NativePath
-        from freecad.camed.tool_backend import section_records
+
         from freecad.camed.path_navigation import command_sources
+        from freecad.camed.tool_backend import section_records
 
         result = preview('G0 Z5\nT2 M6\nG83 X10 Z-4 R1 Q2 F100\nG80\nT1 M6\nG1 X20')
         self.assertIsNone(result.error)
@@ -139,6 +148,7 @@ class FreeCADRuntimeTests(unittest.TestCase):
 
     def test_native_selection_rejects_unknown_or_ambiguous_command_layouts(self):
         import Path as NativePath
+
         from freecad.camed.path_navigation import command_sources
 
         op = self.doc.addObject('Path::Feature', 'AmbiguousPath')
@@ -150,9 +160,11 @@ class FreeCADRuntimeTests(unittest.TestCase):
     def test_native_box_property_edit_overrides_saved_stock_form(self):
         import json
         import types
+
         from Path.Main import Stock
-        from freecad.camed.stock_definition import StockDefinition
+
         from freecad.camed.stock_backend import load_definition
+        from freecad.camed.stock_definition import StockDefinition
 
         stock = Stock.CreateBox(
             None,
@@ -172,9 +184,11 @@ class FreeCADRuntimeTests(unittest.TestCase):
     def test_native_cylinder_property_edit_preserves_current_center_and_base(self):
         import json
         import types
+
         from Path.Main import Stock
-        from freecad.camed.stock_definition import StockDefinition
+
         from freecad.camed.stock_backend import load_definition
+        from freecad.camed.stock_definition import StockDefinition
 
         stock = Stock.CreateCylinder(
             None,
@@ -198,7 +212,9 @@ class FreeCADRuntimeTests(unittest.TestCase):
     def test_native_rotated_box_keeps_placement_after_dimension_edit(self):
         from dataclasses import replace
         from types import SimpleNamespace
+
         from Path.Main import Stock
+
         from freecad.camed.stock_backend import apply_stock, load_definition
 
         rotation = self.app.Rotation(self.app.Vector(0, 0, 1), 45)
@@ -216,6 +232,7 @@ class FreeCADRuntimeTests(unittest.TestCase):
         import sys
         from types import SimpleNamespace
         from unittest.mock import Mock, patch
+
         from Path.Main import Stock
 
         with patch.dict(sys.modules, {'FreeCADGui': Mock()}):
@@ -245,8 +262,11 @@ class FreeCADRuntimeTests(unittest.TestCase):
         self.assertFalse(self.doc.HasPendingTransaction)
 
     def test_import_adds_two_programs_without_replacing_original_document_data(self):
-        import importlib, sys, types
+        import importlib
+        import sys
+        import types
         from unittest.mock import Mock, patch
+
         from freecad.camed import file_io
 
         package = importlib.import_module('freecad.camed')
@@ -289,17 +309,18 @@ class FreeCADRuntimeTests(unittest.TestCase):
             file_io._load('one.nc', self.doc, 'G1 X99 F100')
             file_io._load('two.nc', self.doc, 'G1 X55 F100')
         self.assertEqual(self.doc.Label, 'Original CAD project')
-        self.assertEqual(self.op.LiveEditorSource, 'G1 X1 F100')
+        self.assertEqual(self.op.GCodeSource, 'G1 X1 F100')
         self.assertEqual(self.op.CAMEditorGCodePath, 'original.nc')
-        self.assertEqual([op.LiveEditorSource for op in created], ['G1 X99 F100', 'G1 X55 F100'])
+        self.assertEqual([op.GCodeSource for op in created], ['G1 X99 F100', 'G1 X55 F100'])
         self.assertIsNot(created[0], created[1])
-        self.assertEqual(
-            [call.kwargs['operation'] for call in fake_panel.show_panel.call_args_list], created
-        )
+        self.assertEqual([call.kwargs['operation'] for call in fake_panel.show_panel.call_args_list], created)
 
     def test_failed_import_rolls_back_only_new_objects(self):
-        import importlib, sys, types
+        import importlib
+        import sys
+        import types
         from unittest.mock import patch
+
         from freecad.camed import file_io
 
         package = importlib.import_module('freecad.camed')
@@ -337,15 +358,17 @@ class FreeCADRuntimeTests(unittest.TestCase):
                 file_io._load('bad.nc', self.doc, 'G1 X99 F100')
         self.assertEqual(set(obj.Name for obj in self.doc.Objects), original_names)
         self.assertEqual(self.doc.Label, label)
-        self.assertEqual(self.op.LiveEditorSource, 'G1 X1 F100')
+        self.assertEqual(self.op.GCodeSource, 'G1 X1 F100')
         self.assertFalse(self.doc.HasPendingTransaction)
 
     def test_stock_form_method_switch_preserves_model_bounds_and_later_edits(self):
-        import json, types
+        import json
+        import types
 
         os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
-        from PySide import QtWidgets
         from Path.Main import Stock
+        from PySide import QtWidgets
+
         from freecad.camed.stock_definition import StockDefinition
         from freecad.camed.stock_panel import StockPanel
 
@@ -399,8 +422,11 @@ class FreeCADRuntimeTests(unittest.TestCase):
             form.close()
 
     def test_failed_new_document_restores_previous_document_and_cleans_only_its_panel(self):
-        import importlib, sys, types
+        import importlib
+        import sys
+        import types
         from unittest.mock import Mock, patch
+
         from freecad.camed.program_documents import new_document
 
         package = importlib.import_module('freecad.camed')
@@ -423,10 +449,10 @@ class FreeCADRuntimeTests(unittest.TestCase):
         self.assertIsNone(panel._panel)
         owner.close.assert_called_once()
         owner.deleteLater.assert_called_once()
-        self.assertEqual(self.op.LiveEditorSource, 'G1 X1 F100')
+        self.assertEqual(self.op.GCodeSource, 'G1 X1 F100')
 
     def test_successful_new_document_keeps_source_and_explicit_metadata(self):
-        from freecad.camed.program_documents import new_document, initialize_program
+        from freecad.camed.program_documents import initialize_program, new_document
 
         with new_document() as document:
             self.names.append(document.Name)
@@ -436,12 +462,13 @@ class FreeCADRuntimeTests(unittest.TestCase):
         self.assertIs(self.app.ActiveDocument, document)
         self.assertEqual(document.Label, 'Fresh NC')
         self.assertEqual(document.FileName, '')
-        self.assertEqual(operation.LiveEditorSource, 'G1 X50 F100')
+        self.assertEqual(operation.GCodeSource, 'G1 X50 F100')
         self.assertTrue(operation.CAMEditorGCodePath.endswith('fresh.nc'))
-        self.assertEqual(self.op.LiveEditorSource, 'G1 X1 F100')
+        self.assertEqual(self.op.GCodeSource, 'G1 X1 F100')
 
     def test_import_stock_uses_native_arc_extents_and_ignores_rapid_travel(self):
         import types
+
         from freecad.camed.program_stock import estimate_definition
 
         job = types.SimpleNamespace(Tools=types.SimpleNamespace(Group=[]))
@@ -457,6 +484,7 @@ class FreeCADRuntimeTests(unittest.TestCase):
 
     def test_empty_partial_and_rapid_only_programs_have_no_invented_stock(self):
         import types
+
         from freecad.camed.program_stock import estimate_definition
 
         job = types.SimpleNamespace(Tools=types.SimpleNamespace(Group=[]))
@@ -465,6 +493,7 @@ class FreeCADRuntimeTests(unittest.TestCase):
 
     def test_import_stock_handles_inches_incremental_motion_and_tool_radius(self):
         import types
+
         from freecad.camed.program_stock import estimate_definition
 
         tc = types.SimpleNamespace(ToolNumber=4, Tool=types.SimpleNamespace(Diameter=10))
@@ -478,6 +507,7 @@ class FreeCADRuntimeTests(unittest.TestCase):
 
     def test_first_stock_preview_can_be_removed_without_leaving_a_solid(self):
         from Path.Main import Stock
+
         from freecad.camed.stock_backend import clear_stock
 
         job = self.doc.addObject('App::FeaturePython', 'EmptyJob')
@@ -496,6 +526,7 @@ class FreeCADRuntimeTests(unittest.TestCase):
 
     def test_native_nc_path_needs_no_model_or_stock_to_recompute(self):
         import types
+
         from freecad.camed.native_program import create, write
 
         job = self.doc.addObject('App::FeaturePython', 'NCJob')
@@ -515,19 +546,20 @@ class FreeCADRuntimeTests(unittest.TestCase):
 
         op = self.doc.addObject('Path::FeaturePython', 'LegacyNC')
         op.addProperty('App::PropertyString', 'Source')
-        op.addProperty('App::PropertyString', 'LiveEditorSource')
+        op.addProperty('App::PropertyString', 'GCodeSource')
         op.addProperty('App::PropertyStringList', 'Gcode')
         op.Source = 'Text'
-        op.LiveEditorSource = 'G1 X27 F100'
+        op.GCodeSource = 'G1 X27 F100'
         with self.assertRaisesRegex(ValueError, 'program format is not supported'):
-            write(op, preview(op.LiveEditorSource).lines)
+            write(op, preview(op.GCodeSource).lines)
         self.assertIs(self.doc.getObject(op.Name), op)
         self.assertIsNone(op.Proxy)
-        self.assertEqual(op.LiveEditorSource, 'G1 X27 F100')
+        self.assertEqual(op.GCodeSource, 'G1 X27 F100')
         self.assertEqual(list(op.Gcode), [])
 
     def test_stock_includes_deep_start_of_rising_cut(self):
         import types
+
         from freecad.camed.program_stock import estimate_definition
 
         job = types.SimpleNamespace(Tools=types.SimpleNamespace(Group=[]))
@@ -537,6 +569,7 @@ class FreeCADRuntimeTests(unittest.TestCase):
 
     def test_stock_height_ignores_positive_feed_approaches_and_retracts(self):
         import types
+
         from freecad.camed.program_stock import estimate_definition
 
         job = types.SimpleNamespace(Tools=types.SimpleNamespace(Group=[]))
@@ -546,10 +579,13 @@ class FreeCADRuntimeTests(unittest.TestCase):
         self.assertEqual(bounds.size[2], 4)
 
     def test_native_job_tool_removal_shared_geometry_and_undo(self):
-        import sys, types
+        import sys
+        import types
         from contextlib import nullcontext
         from unittest.mock import patch
+
         from Path.Tool.Controller import Create
+
         from freecad.camed.native_program import create
         from freecad.camed.tool_controller import remove_from_job
 
@@ -560,8 +596,8 @@ class FreeCADRuntimeTests(unittest.TestCase):
         job.Operations = self.doc.addObject('App::DocumentObjectGroup', 'RemovalOperations')
         job.Proxy = types.SimpleNamespace(addOperation=job.Operations.addObject)
         anchor = create(job, 'RemovalProgram')
-        anchor.addProperty('App::PropertyString', 'LiveEditorSource')
-        anchor.LiveEditorSource = 'T3 M6\nG1 X10 F100'
+        anchor.addProperty('App::PropertyString', 'GCodeSource')
+        anchor.GCodeSource = 'T3 M6\nG1 X10 F100'
         first = Create(toolNumber=3, assignViewProvider=False)
         tool_name = first.Tool.Name
         second = Create('SharedTC', tool=first.Tool, toolNumber=4, assignViewProvider=False)
@@ -597,5 +633,5 @@ class FreeCADRuntimeTests(unittest.TestCase):
         self.assertIsNotNone(restored.Tool)
         self.assertTrue(restored.Tool.Shape.isValid())
         self.assertFalse(restored.Tool.Shape.isNull())
-        self.assertEqual(anchor.LiveEditorSource, 'T3 M6\nG1 X10 F100')
+        self.assertEqual(anchor.GCodeSource, 'T3 M6\nG1 X10 F100')
         self.assertFalse(self.doc.HasPendingTransaction)

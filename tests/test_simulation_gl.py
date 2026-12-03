@@ -1,11 +1,12 @@
 """GL stream/lifecycle tests with a strict fake engine; no Qt/GL rendering."""
 
-from contextlib import contextmanager
 import importlib
 import sys
 import types
 import unittest
+from contextlib import contextmanager
 from unittest.mock import Mock, patch
+
 from freecad.camed.validation import preview
 
 
@@ -163,7 +164,10 @@ class GLTests(unittest.TestCase):
             Qt=types.SimpleNamespace(Checked=2, Unchecked=0),
         )
         self.qt.QtWidgets = types.SimpleNamespace(
-            QWidget=object, QToolButton=object, QSlider=object, QMdiArea=object,
+            QWidget=object,
+            QToolButton=object,
+            QSlider=object,
+            QMdiArea=object,
             QApplication=types.SimpleNamespace(focusWidget=lambda: None),
         )
         self.path = types.ModuleType('Path')
@@ -182,7 +186,10 @@ class GLTests(unittest.TestCase):
         anchor = types.SimpleNamespace(Name='Program')
         extra = types.SimpleNamespace(CAMEditorProgram=anchor)
         unrelated = types.SimpleNamespace(Name='Other')
-        tool = lambda: types.SimpleNamespace(Shape=Solid('tool', 6, 6, 20), Diameter=6)
+
+        def tool():
+            return types.SimpleNamespace(Shape=Solid('tool', 6, 6, 20), Diameter=6)
+
         self.tcs = [
             types.SimpleNamespace(
                 Name=f'TC{n}',

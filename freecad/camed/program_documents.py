@@ -1,9 +1,17 @@
 """Initialize new program metadata and own temporary document lifetimes."""
 
-from .i18n import tr
+import sys
 from contextlib import contextmanager
 from pathlib import Path
-import sys
+
+from .i18n import tr
+
+SOURCE_PROPERTY = 'GCodeSource'
+
+
+def stored_source(operation):
+    source = getattr(operation, SOURCE_PROPERTY, None)
+    return source if source is not None else '\n'.join(operation.Gcode)
 
 
 def bind_path(operation, filename):
@@ -17,14 +25,14 @@ def bind_path(operation, filename):
 
 def initialize_program(operation, source, *, result=None, filename=None, label=None, document_label=None):
     """Only initialize fresh operations; reuse can never replace existing source."""
-    if hasattr(operation, 'LiveEditorSource'):
+    if hasattr(operation, SOURCE_PROPERTY):
         raise ValueError(tr('Cannot reinitialize an existing program. Create a new program.'))
     if result is None:
         from .validation import preview
 
         result = preview(source)
-    operation.addProperty('App::PropertyString', 'LiveEditorSource', 'CAMed')
-    operation.LiveEditorSource = source
+    operation.addProperty('App::PropertyString', SOURCE_PROPERTY, 'CAMed')
+    operation.GCodeSource = source
     operation.Gcode = result.lines
     if filename is not None:
         bind_path(operation, filename)
@@ -70,8 +78,6 @@ def new_document(name='CAMed'):
             _discard_document(App, document, previous_name)
         except Exception as cleanup_error:
             failure.add_note(
-                tr('Could not clean up the new document: {cleanup_error}').format(
-                    cleanup_error=cleanup_error
-                )
+                tr('Could not clean up the new document: {cleanup_error}').format(cleanup_error=cleanup_error)
             )
         raise

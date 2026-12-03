@@ -2,6 +2,8 @@
 
 import weakref
 
+from .program_documents import SOURCE_PROPERTY
+
 
 class DocumentObserver:
     def __init__(self, owner):
@@ -20,10 +22,10 @@ class DocumentObserver:
         if (
             owner is not None
             and obj is getattr(owner, "operation", None)
-            and prop in ("LiveEditorSource", "Gcode")
+            and prop in (SOURCE_PROPERTY, "Gcode")
             and not getattr(owner, "applying_program", False)
         ):
-            if prop == "LiveEditorSource" or getattr(owner, "source_dirty", None) != "LiveEditorSource":
+            if prop == SOURCE_PROPERTY or getattr(owner, "source_dirty", None) != SOURCE_PROPERTY:
                 owner.source_dirty = prop
         try:
             self.changed(obj.Document)

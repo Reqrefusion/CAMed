@@ -1,6 +1,7 @@
 """Map FreeCAD's native Path selection command numbers back to source lines."""
 
 import re
+
 from .gcode_model import MOTION_COMMANDS
 
 
@@ -50,9 +51,7 @@ def build_map(anchor, job, result):
     current = operations(anchor, job) if job is not None else [anchor]
     if len(chunks) != len(current):
         return {}
-    return {
-        op.Name: command_sources(op, lines, sources) for op, (_, lines, sources) in zip(current, chunks)
-    }
+    return {op.Name: command_sources(op, lines, sources) for op, (_, lines, sources) in zip(current, chunks)}
 
 
 class PathSelection:
@@ -85,9 +84,7 @@ class PathSelection:
             from .tool_backend import operations
 
             current = (
-                operations(self.owner.operation, self.owner.job)
-                if self.owner.job
-                else [self.owner.operation]
+                operations(self.owner.operation, self.owner.job) if self.owner.job else [self.owner.operation]
             )
             self.commands = {op.Name: tuple(c.toGCode() for c in op.Path.Commands) for op in current}
         except (ValueError, RuntimeError, AttributeError):

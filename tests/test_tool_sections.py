@@ -1,6 +1,7 @@
 import unittest
-from freecad.camed.validation import preview
+
 from freecad.camed.tool_backend import sections
+from freecad.camed.validation import preview
 
 
 class ToolSectionsTests(unittest.TestCase):

@@ -5,11 +5,13 @@ Keep normalization/tool-change semantics in the editor; reuse CAM's tool-profile
 conversion, stock renderer, camera, playback and material-removal engine.
 """
 
-from .i18n import tr
-from .gcode_model import position_words
 from contextlib import contextmanager
+
 import FreeCADGui as Gui
 from PySide import QtCore, QtWidgets
+
+from .gcode_model import position_words
+from .i18n import tr
 
 
 def simulation_commands(motion):
@@ -144,7 +146,12 @@ class GLSession:
         QtCore.QTimer.singleShot(0, lambda: self._frame_rendered(token))
 
     def _frame_rendered(self, token):
-        if self.display is not None and not self.closed and token == self.generation and self.owner.is_current():
+        if (
+            self.display is not None
+            and not self.closed
+            and token == self.generation
+            and self.owner.is_current()
+        ):
             self.frame_ready = True
             self.display.stockVisibleChanged.emit(True)
             if getattr(self.owner.job, "CAMEditorSession", False):
@@ -253,11 +260,7 @@ class GLSession:
     def is_playing(self):
         if self.closed or not self.playing:
             return False
-        if (
-            self.stage is not None
-            and self.stage.maximum() > 0
-            and self.stage.value() >= self.stage.maximum()
-        ):
+        if self.stage is not None and self.stage.maximum() > 0 and self.stage.value() >= self.stage.maximum():
             self.playing = False
         return self.playing
 
@@ -276,7 +279,13 @@ class GLSession:
                     control.setEnabled(self.enabled)
 
     def reload(
-        self, autoplay=False, allow_partial=False, preserve_view=True, preserve_progress=False, *, preserve_camera=False
+        self,
+        autoplay=False,
+        allow_partial=False,
+        preserve_view=True,
+        preserve_progress=False,
+        *,
+        preserve_camera=False,
     ):
         if self.closed or not self.owner.is_current():
             return
@@ -300,7 +309,11 @@ class GLSession:
                 try:
                     if previous_view is not None and area.activeSubWindow() is not previous_view:
                         area.setActiveSubWindow(previous_view)
-                    if previous_focus is not None and previous_focus.isVisible() and previous_focus.isEnabled():
+                    if (
+                        previous_focus is not None
+                        and previous_focus.isVisible()
+                        and previous_focus.isEnabled()
+                    ):
                         previous_focus.setFocus()
                 except RuntimeError:
                     pass  # The previous Qt window or widget may have been closed.
@@ -336,7 +349,16 @@ class GLSession:
         self.requested_step = None
         with self._render_transaction() as freeze:
             self._publish(
-                stock, quality, tools, commands, ends, total, result, autoplay, previous_fraction, freeze,
+                stock,
+                quality,
+                tools,
+                commands,
+                ends,
+                total,
+                result,
+                autoplay,
+                previous_fraction,
+                freeze,
                 preserve_camera,
             )
         if result.has_motion and autoplay and (not result.error or allow_partial):
@@ -365,7 +387,17 @@ class GLSession:
                     pass  # Native MDI cloning/closing may delete the widget.
 
     def _publish(
-        self, stock, quality, tools, commands, ends, total, result, autoplay, previous_fraction, freeze,
+        self,
+        stock,
+        quality,
+        tools,
+        commands,
+        ends,
+        total,
+        result,
+        autoplay,
+        previous_fraction,
+        freeze,
         preserve_camera,
     ):
         gui_doc = Gui.getDocument(self.owner.document)

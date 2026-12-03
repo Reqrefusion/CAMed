@@ -1,10 +1,11 @@
 """Job tools show T numbers; creation delegates to the library's native flow."""
 
-import os
 import importlib
+import os
 import types
 import unittest
 from unittest.mock import Mock, patch
+
 import test_inspection_qt as lifecycle
 
 
@@ -25,8 +26,9 @@ class JobToolsQtTests(unittest.TestCase):
         )
 
     def test_list_shows_only_job_tools_with_visible_T_numbers(self):
-        from freecad.camed import tool_panel
         from PySide import QtWidgets
+
+        from freecad.camed import tool_panel
 
         self.panel.job = types.SimpleNamespace(
             Tools=types.SimpleNamespace(
@@ -44,7 +46,7 @@ class JobToolsQtTests(unittest.TestCase):
         dialog.close()
 
     def test_new_tool_delegates_to_native_library_flow_and_selects_added_T_number(self):
-        from freecad.camed import tool_panel, tool_creation
+        from freecad.camed import tool_creation, tool_panel
 
         tc = self.make_controller(9, 'New drill')
         job = types.SimpleNamespace(Tools=types.SimpleNamespace(Group=[]))

@@ -1,9 +1,10 @@
 """Compact source-block readout from the existing modal parser's snapshots."""
 
-from .i18n import tr
 import re
 from bisect import bisect_right
 from dataclasses import dataclass
+
+from .i18n import tr
 
 
 def number(value):
@@ -38,9 +39,7 @@ def readout(result, source_line):
     state = states[max(0, index)]
     stopped = error is not None and source_line >= error.line
     kind = (
-        tr('Last valid: {value1}').format(value1=state.source_line)
-        if stopped
-        else state.motion or state.kind
+        tr('Last valid: {value1}').format(value1=state.source_line) if stopped else state.motion or state.kind
     )
     tool = f"T{state.tool}" if state.tool is not None else "T—"
     coords = " · ".join(f"{axis}{number(value)}" for axis, value in zip("XYZ", state.position)) + " mm"

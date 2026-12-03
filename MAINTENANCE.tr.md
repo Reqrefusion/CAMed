@@ -21,6 +21,18 @@ bakım yükünü azaltır.
   CAMed, seçili satırdan üretilen son komutun son adımına doğrudan gidebilir ve
   kendi adım hesabını kaldırabilir.
 
+## Yerel kalite denetimleri
+
+Eklenti kökünden geliştirme araçlarını kurup GitHub iş akışındaki denetimleri
+çalıştırın.
+
+```text
+python -m pip install --group dev
+ruff check .
+ruff format --check .
+bandit -q -r freecad
+```
+
 ## Testler
 
 Testler eklenti kökünden çalıştırılır:

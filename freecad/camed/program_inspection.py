@@ -1,8 +1,9 @@
 """Source headings and contextual word help; no controller analyzer."""
 
-from .i18n import tr
 import re
+
 from .gcode_syntax import WORD, code_mask, format_number
+from .i18n import tr
 
 
 def sections(source):

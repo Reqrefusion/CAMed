@@ -11,8 +11,9 @@ from unittest.mock import Mock, patch
 class InspectionQtTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        from PySide import QtTest, QtWidgets
+
         import FreeCAD as App
-        from PySide import QtWidgets, QtTest
 
         cls.App = App
         cls.QtTest = QtTest
@@ -51,8 +52,8 @@ class InspectionQtTests(unittest.TestCase):
         self.addCleanup(self.App.closeDocument, self.doc.Name)
         op = self.doc.addObject('App::FeaturePython', 'Program')
         op.addProperty('App::PropertyStringList', 'Gcode')
-        op.addProperty('App::PropertyString', 'LiveEditorSource')
-        op.LiveEditorSource = '(SECTION A)\nG1 X10 F100'
+        op.addProperty('App::PropertyString', 'GCodeSource')
+        op.GCodeSource = '(SECTION A)\nG1 X10 F100'
         self.panel = TestPanel(op)
         from freecad.camed import inspection_tool
 

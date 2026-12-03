@@ -1,8 +1,9 @@
 """Editor-owned canned-cycle form, backed by the native CAM drill generator."""
 
-from .i18n import tr
 from PySide import QtCore, QtGui, QtWidgets
+
 from .cycle_builder import CYCLE_DECIMALS, CycleSpec, build_block, insertion_context
+from .i18n import tr
 from .tool_backend import MAX_TOOL_NUMBER
 
 
@@ -179,7 +180,7 @@ class CycleDialog(QtWidgets.QDialog):
     def field(self, value, suffix, positive=False):
         field = QtWidgets.QDoubleSpinBox(self)
         field.setDecimals(CYCLE_DECIMALS)
-        field.setRange(10 ** -CYCLE_DECIMALS if positive else -1000000, 1000000)
+        field.setRange(10**-CYCLE_DECIMALS if positive else -1000000, 1000000)
         field.setSuffix(suffix)
         field.setKeyboardTracking(False)
         field.setValue(value)

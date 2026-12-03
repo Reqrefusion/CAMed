@@ -5,9 +5,10 @@ or machining-time estimates. GLSession seeds the native initial position at
 the same XYZ origin the editor's modal normalizer uses.
 """
 
-from .gcode_model import is_motion_line
 import math
 import re
+
+from .gcode_model import is_motion_line
 
 
 def boundaries(result, stock_dimension, quality, diameters, tool_trace=None):

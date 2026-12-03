@@ -1,5 +1,6 @@
 import unittest
-from freecad.camed.validation import prepare, preview, CodeError
+
+from freecad.camed.validation import CodeError, prepare, preview
 
 
 class ValidationTests(unittest.TestCase):

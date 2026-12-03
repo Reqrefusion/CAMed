@@ -1,5 +1,6 @@
 import unittest
-from freecad.camed.stock_definition import StockDefinition, Bounds
+
+from freecad.camed.stock_definition import Bounds, StockDefinition
 
 
 class StockDefinitionTests(unittest.TestCase):

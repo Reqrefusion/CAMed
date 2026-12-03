@@ -1,10 +1,11 @@
 """Small job tool list; native CAM forms own tool geometry and settings."""
 
-from .i18n import tr
 import FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
-from .tool_backend import controllers, fingerprint
+
+from .i18n import tr
 from .program_backend import initial_tool
+from .tool_backend import controllers, fingerprint
 
 _dialog = None
 
@@ -196,9 +197,7 @@ class ToolsDialog(QtWidgets.QDialog):
                 ]
                 for col, value in enumerate(values):
                     item = QtWidgets.QTableWidgetItem(value)
-                    item.setToolTip(
-                        value + tr('\nDouble-click to edit the T number') if col == 0 else value
-                    )
+                    item.setToolTip(value + tr('\nDouble-click to edit the T number') if col == 0 else value)
                     if col == 0:
                         font = item.font()
                         font.setBold(True)
@@ -225,9 +224,7 @@ class ToolsDialog(QtWidgets.QDialog):
         if self.owner.simulation:
             self.owner.simulation.pause()
         if Gui.Control.activeDialog():
-            QtWidgets.QMessageBox.information(
-                self, "CAMed", tr('Finish or cancel the open CAM task first.')
-            )
+            QtWidgets.QMessageBox.information(self, "CAMed", tr('Finish or cancel the open CAM task first.'))
             return False
         return self.owner.is_current()
 

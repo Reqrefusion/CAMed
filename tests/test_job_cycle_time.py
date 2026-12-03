@@ -1,6 +1,6 @@
 import sys
-from types import SimpleNamespace
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from freecad.camed.program_backend import configure_cycle_time

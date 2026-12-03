@@ -5,6 +5,7 @@ import sys
 import types
 import unittest
 from unittest.mock import Mock, patch
+
 from freecad.camed.stock_definition import StockDefinition
 
 

@@ -1,8 +1,9 @@
 """Pure XYZ arc geometry used by the G-code interpreter."""
 
-from .i18n import tr
 import math
+
 from .gcode_syntax import CodeError
+from .i18n import tr
 
 
 def radius_center(start, end, radius, clockwise, number):
@@ -10,9 +11,7 @@ def radius_center(start, end, radius, clockwise, number):
     chord = math.hypot(dx, dy)
     r = abs(radius)
     if chord <= 1e-9 or r < chord / 2 - 1e-9:
-        raise CodeError(
-            number, tr('Arc radius R is incompatible with the chord. Use I/J for a full circle.')
-        )
+        raise CodeError(number, tr('Arc radius R is incompatible with the chord. Use I/J for a full circle.'))
     height = math.sqrt(max(0, r * r - chord * chord / 4))
     side = (-1 if clockwise else 1) * (-1 if radius < 0 else 1)
     return {"I": dx / 2 - side * dy / chord * height, "J": dy / 2 + side * dx / chord * height}

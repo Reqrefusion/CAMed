@@ -1,8 +1,9 @@
 """Stock coordinates and input validation, independent of FreeCAD/Qt."""
 
-from .i18n import tr
-from dataclasses import dataclass, asdict
 import math
+from dataclasses import asdict, dataclass
+
+from .i18n import tr
 
 
 @dataclass(frozen=True)

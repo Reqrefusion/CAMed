@@ -1,9 +1,13 @@
-import FreeCAD as App
-import FreeCADGui as Gui
-from .i18n import register_translations, tr
-
 from pathlib import Path
 
+import FreeCADGui as Gui
+
+import FreeCAD as App
+
+from .editor_actions import ACTION_SPECS, action_groups
+from .i18n import register_translations, tr
+
+Gui.addIconPath(str(Path(__file__).parent / "resources" / "icons"))
 register_translations()
 
 
@@ -14,6 +18,7 @@ def icon(name):
 class OpenEditor:
     def GetResources(self):
         return {
+            "CmdType": "Alter3DView",
             "MenuText": tr('G-code editor'),
             "Pixmap": icon("editor.svg"),
             "ToolTip": tr('Open the G-code editor and preview'),
@@ -42,6 +47,7 @@ class OpenEditor:
 class StockSettings(OpenEditor):
     def GetResources(self):
         return {
+            "CmdType": "AlterDoc Alter3DView",
             "MenuText": tr('Stock…'),
             "Pixmap": icon("stock.svg"),
             "ToolTip": tr('Set stock shape, dimensions and position'),
@@ -56,6 +62,7 @@ class StockSettings(OpenEditor):
 class ToolSettings(StockSettings):
     def GetResources(self):
         return {
+            "CmdType": "AlterDoc",
             "MenuText": tr('Job tools…'),
             "Pixmap": ":/icons/CAM_ToolController.svg",
             "ToolTip": tr('Manage tool numbers and cutting tools for this job'),
@@ -70,6 +77,7 @@ class ToolSettings(StockSettings):
 class CannedCycle(OpenEditor):
     def GetResources(self):
         return {
+            "CmdType": "AlterDoc",
             "MenuText": tr('Insert drilling cycle'),
             "Pixmap": ":/icons/CAM_Drilling.svg",
             "ToolTip": tr('Insert a G81, G82, G83 or G73 drilling cycle'),
@@ -100,10 +108,9 @@ class EditorAction(OpenEditor):
         self.name = name
 
     def GetResources(self):
-        from .editor_actions import ACTION_SPECS
-
-        label, shortcut, image, tooltip = ACTION_SPECS[self.name]
+        label, shortcut, image, tooltip, command_type = ACTION_SPECS[self.name]()
         return {
+            "CmdType": command_type,
             'MenuText': label,
             'Pixmap': image,
             'ToolTip': tooltip + (f' ({shortcut})' if shortcut else ''),
@@ -124,6 +131,7 @@ class Preview(EditorAction):
 
     def GetResources(self):
         return {
+            "CmdType": "Alter3DView",
             'MenuText': tr('Simulation'),
             'Pixmap': ':/icons/CAM_SimulatorGL.svg',
             'ToolTip': tr('Open or activate the simulation view'),
@@ -138,14 +146,15 @@ class Preview(EditorAction):
 class NewProject(OpenEditor):
     def GetResources(self):
         return {
+            "CmdType": "AlterDoc Alter3DView",
             "MenuText": tr('New CAMed project'),
             "Pixmap": ":/icons/document-new.svg",
             "ToolTip": tr('Create a blank G-code project'),
         }
 
     def open(self):
-        from .editor_lifecycle import close_editor
         from . import panel
+        from .editor_lifecycle import close_editor
 
         close_editor()
         App.newDocument("CAMed")
@@ -155,6 +164,7 @@ class NewProject(OpenEditor):
 class SaveGCode(OpenEditor):
     def GetResources(self):
         return {
+            "CmdType": "AlterDoc",
             "MenuText": tr('Save G-code'),
             "Pixmap": ":/icons/document-save.svg",
             "ToolTip": tr('Save G-code'),
@@ -174,6 +184,7 @@ class SaveGCode(OpenEditor):
 class SaveProject(OpenEditor):
     def GetResources(self):
         return {
+            "CmdType": "AlterDoc",
             "MenuText": tr('Save FreeCAD project…'),
             "Pixmap": "document-save-as",
             "ToolTip": tr('Save the program, stock and tools as a FreeCAD project'),
@@ -207,7 +218,6 @@ Gui.addCommand("CAMed_New", NewProject())
 Gui.addCommand("CAMed_SaveGCode", SaveGCode())
 Gui.addCommand("CAMed_SaveProject", SaveProject())
 Gui.addCommand('CAMed_Preview', Preview())
-from .editor_actions import ACTION_SPECS
 
 for name in ACTION_SPECS:
     Gui.addCommand('CAMed_' + name, EditorAction(name))
@@ -245,9 +255,7 @@ class CAMedWorkbench(Gui.Workbench):
                 "CAMed_SaveProject",
             ],
         )
-        from .editor_actions import ACTION_GROUPS
-
-        for label, names in ACTION_GROUPS:
+        for label, names in action_groups():
             self.appendMenu(['CAMed', label], ['CAMed_' + name for name in names])
 
     def Activated(self):

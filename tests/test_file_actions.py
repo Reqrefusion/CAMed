@@ -84,7 +84,9 @@ class FileActionTests(unittest.TestCase):
         qt = types.ModuleType('PySide')
         qt.QtCore = types.SimpleNamespace(QObject=object)
         qt.QtGui = types.SimpleNamespace(QAction=Action)
-        qt.QtWidgets = types.SimpleNamespace(QMenu=Container, QToolBar=type('Toolbar', (), {}), QToolButton=ToolButton)
+        qt.QtWidgets = types.SimpleNamespace(
+            QMenu=Container, QToolBar=type('Toolbar', (), {}), QToolButton=ToolButton
+        )
         io = types.ModuleType('freecad.camed.file_io')
         self.active = Mock(return_value=object())
         io.active_operation = self.active

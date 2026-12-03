@@ -1,9 +1,11 @@
 """Section navigation and hover help around FreeCAD's existing CodeEditor."""
 
-from .i18n import tr
 from bisect import bisect_right
 from html import escape
+
 from PySide import QtCore, QtGui, QtWidgets
+
+from .i18n import tr
 from .program_inspection import sections, token_help
 
 

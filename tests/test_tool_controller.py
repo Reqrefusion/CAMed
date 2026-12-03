@@ -3,6 +3,7 @@ import types
 import unittest
 from contextlib import contextmanager
 from unittest.mock import Mock, patch
+
 from freecad.camed.tool_controller import edit_number, remove_from_job
 
 
@@ -114,7 +115,7 @@ class ToolNumberTests(unittest.TestCase):
         self.owner.document.openTransaction.assert_not_called()
 
     def removal_case(self):
-        self.owner.operation = types.SimpleNamespace(LiveEditorSource='T3 M6\nG1 X10 F100')
+        self.owner.operation = types.SimpleNamespace(GCodeSource='T3 M6\nG1 X10 F100')
         self.owner.job.Operations = types.SimpleNamespace(Group=[self.owner.operation])
         self.tc.Name = 'TC3'
         self.tc.InList = [self.owner.job.Tools, self.owner.operation]
@@ -128,7 +129,7 @@ class ToolNumberTests(unittest.TestCase):
         self.hook.assert_called_once_with(self.tc.ViewObject, None)
         self.owner.document.removeObject.assert_called_once_with('TC3')
         self.owner.document.commitTransaction.assert_called_once()
-        self.assertEqual(self.owner.operation.LiveEditorSource, 'T3 M6\nG1 X10 F100')
+        self.assertEqual(self.owner.operation.GCodeSource, 'T3 M6\nG1 X10 F100')
         self.assertTrue(self.owner.pending_code)
         self.assertEqual(self.owner.resource_depth, 0)
 

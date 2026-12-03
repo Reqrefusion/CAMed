@@ -1,8 +1,9 @@
 """Side-panel search and NC numbering around FreeCAD's CodeEditor."""
 
-from .i18n import tr
 from PySide import QtCore, QtGui, QtWidgets
-from .nc_text import renumber, remove_numbers
+
+from .i18n import tr
+from .nc_text import remove_numbers, renumber
 
 
 def shortcut(parent, key, callback):
@@ -83,7 +84,8 @@ class FindPane(QtWidgets.QWidget):
     def eventFilter(self, watched, event):
         kind = event.type()
         if watched in (self.query, self.replacement) and kind in (
-            QtCore.QEvent.ShortcutOverride, QtCore.QEvent.KeyPress
+            QtCore.QEvent.ShortcutOverride,
+            QtCore.QEvent.KeyPress,
         ):
             close = event.key() == QtCore.Qt.Key_Escape and event.modifiers() == QtCore.Qt.NoModifier
             replace = event.key() == QtCore.Qt.Key_H and event.modifiers() == QtCore.Qt.ControlModifier
@@ -224,7 +226,7 @@ def install(owner):
     action_type = getattr(QtGui, 'QAction', None) or QtWidgets.QAction
 
     def action(name, callback):
-        label, key, icon, tooltip = ACTION_SPECS[name]
+        label, key, icon, tooltip, _ = ACTION_SPECS[name]()
         item = action_type(label, owner)
         item.setIcon(QtGui.QIcon(icon))
         item.setToolTip(tooltip)

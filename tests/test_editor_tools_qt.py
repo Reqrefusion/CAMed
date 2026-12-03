@@ -2,6 +2,7 @@
 
 import os
 import unittest
+
 import test_inspection_qt as lifecycle
 
 
@@ -50,9 +51,14 @@ class EditorToolsQtTests(unittest.TestCase):
 
         def wheel(delta, modifiers):
             event = QtGui.QWheelEvent(
-                QtCore.QPointF(8, 8), QtCore.QPointF(editor.viewport().mapToGlobal(QtCore.QPoint(8, 8))),
-                QtCore.QPoint(), QtCore.QPoint(0, delta), QtCore.Qt.NoButton,
-                modifiers, QtCore.Qt.ScrollPhase.NoScrollPhase, False,
+                QtCore.QPointF(8, 8),
+                QtCore.QPointF(editor.viewport().mapToGlobal(QtCore.QPoint(8, 8))),
+                QtCore.QPoint(),
+                QtCore.QPoint(0, delta),
+                QtCore.Qt.NoButton,
+                modifiers,
+                QtCore.Qt.ScrollPhase.NoScrollPhase,
+                False,
             )
             QtWidgets.QApplication.sendEvent(editor.viewport(), event)
 
@@ -76,6 +82,7 @@ class EditorToolsQtTests(unittest.TestCase):
 
     def test_nc_colors_follow_modal_motion_and_keep_contrast_in_both_themes(self):
         from PySide import QtGui
+
         from freecad.camed.syntax_highlighting import _luminance
 
         editor = self.panel.editor
@@ -106,19 +113,21 @@ class EditorToolsQtTests(unittest.TestCase):
             self.assertEqual(color_at(5, 0), colors['tool'])
             self.assertEqual(color_at(5, 3), colors['tool'])
             self.assertEqual(color_at(7, 0), colors['command'])
-            self.assertEqual(len({colors[name].name() for name in ('rapid', 'linear', 'clockwise', 'counterclockwise')}), 4)
+            self.assertEqual(
+                len({colors[name].name() for name in ('rapid', 'linear', 'clockwise', 'counterclockwise')}), 4
+            )
             for color in colors.values():
                 low, high = sorted((_luminance(background), _luminance(color)))
                 self.assertGreaterEqual((high + 0.05) / (low + 0.05), 4.5)
             self.assertEqual(editor.toPlainText(), source)
 
     def test_program_check_command_shortcut_and_window_are_removed(self):
-        from freecad.camed.editor_actions import ACTION_SPECS, ACTION_GROUPS
         from freecad.camed import program_inspection
+        from freecad.camed.editor_actions import ACTION_SPECS, action_groups
 
         self.assertNotIn('Inspect', ACTION_SPECS)
         self.assertNotIn('Inspect', self.panel.editor_actions)
-        self.assertFalse(any('Inspect' in names for _, names in ACTION_GROUPS))
+        self.assertFalse(any('Inspect' in names for _, names in action_groups()))
         self.assertFalse(any(action.shortcut().toString() == 'F7' for action in self.panel.actions()))
         self.assertFalse(hasattr(self.tool, 'InspectionDialog'))
         self.assertFalse(hasattr(self.tool, 'show_inspection'))
@@ -162,12 +171,13 @@ class EditorToolsQtTests(unittest.TestCase):
 
     def test_search_tab_shortcuts_and_switching_between_side_panes(self):
         from PySide import QtCore, QtWidgets
-        from freecad.camed.editor_actions import ACTION_SPECS, ACTION_GROUPS
+
+        from freecad.camed.editor_actions import ACTION_SPECS, action_groups
 
         for name in ('Find', 'Replace', 'Comment', 'Duplicate', 'Goto', 'Compare'):
             self.assertNotIn(name, ACTION_SPECS)
             self.assertNotIn(name, self.panel.editor_actions)
-            self.assertFalse(any(name in names for _, names in ACTION_GROUPS))
+            self.assertFalse(any(name in names for _, names in action_groups()))
         source = "G1 X10 F100\nG1 X20\nG1 X10"
         self.select(source, 0, 0)
         self.main.addDockWidget(QtCore.Qt.RightDockWidgetArea, self.panel)
@@ -281,6 +291,7 @@ class EditorSelectionQtTests(unittest.TestCase):
 
     def test_reopening_search_uses_new_selection_and_clears_obsolete_scope(self):
         from PySide import QtGui
+
         from freecad.camed.editor_tools import open_search
 
         self.editor.setPlainText('G1 X1\nG1 X2\nM30')
@@ -310,8 +321,10 @@ class EditorSelectionQtTests(unittest.TestCase):
         self.assertEqual(pane.bounds(), (0, 15))
 
     def test_hover_after_non_bmp_comment_uses_the_word_under_the_pointer(self):
-        from PySide import QtCore, QtGui, QtWidgets
         from unittest.mock import patch
+
+        from PySide import QtCore, QtGui, QtWidgets
+
         from freecad.camed.inspection_tool import HoverHelp
 
         self.editor.setPlainText('(🔧🔧) G1 X5')
@@ -320,7 +333,7 @@ class EditorSelectionQtTests(unittest.TestCase):
         viewport = self.editor.viewport()
         pos = self.editor.cursorRect(cursor).topLeft()
         event = QtGui.QHelpEvent(QtCore.QEvent.ToolTip, pos, viewport.mapToGlobal(pos))
-        observer = HoverHelp(self.owner)
+        _observer = HoverHelp(self.owner)  # Keep the event filter alive for the Qt callback.
         with patch.object(QtWidgets.QToolTip, 'showText') as show:
             self.app.sendEvent(viewport, event)
         self.assertTrue(show.call_args.args[1].startswith('G1:'))

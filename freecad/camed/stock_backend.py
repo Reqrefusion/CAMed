@@ -1,12 +1,15 @@
 """Reuse FreeCAD's native box/cylinder stock factories and persistence."""
 
-from .i18n import tr
-from .transactions import document_transaction
 import json
 import math
-import FreeCAD as App
+
 from Path.Main import Stock as NativeStock
+
+import FreeCAD as App
+
+from .i18n import tr
 from .stock_definition import StockDefinition
+from .transactions import document_transaction
 
 
 def stock_rotation(stock):
@@ -36,19 +39,35 @@ def native_definition(stock):
         height = float(stock.Height)
         if kind == NativeStock.StockType.CreateBox:
             result = StockDefinition(
-                kind='box_dimensions', length=float(stock.Length), width=float(stock.Width),
-                height=height, x=base.x, y=base.y, z=base.z, origin='bottom_corner',
+                kind='box_dimensions',
+                length=float(stock.Length),
+                width=float(stock.Width),
+                height=height,
+                x=base.x,
+                y=base.y,
+                z=base.z,
+                origin='bottom_corner',
             )
         else:
             result = StockDefinition(
-                kind='cylinder', diameter=2 * float(stock.Radius), height=height,
-                x=base.x, y=base.y, z=base.z, origin='bottom_center',
+                kind='cylinder',
+                diameter=2 * float(stock.Radius),
+                height=height,
+                x=base.x,
+                y=base.y,
+                z=base.z,
+                origin='bottom_center',
             )
     else:
         bb = stock.Shape.BoundBox
         result = StockDefinition(
-            kind="box_bounds", xmin=bb.XMin, ymin=bb.YMin, zmin=bb.ZMin,
-            xmax=bb.XMax, ymax=bb.YMax, zmax=bb.ZMax,
+            kind="box_bounds",
+            xmin=bb.XMin,
+            ymin=bb.YMin,
+            zmin=bb.ZMin,
+            xmax=bb.XMax,
+            ymax=bb.YMax,
+            zmax=bb.ZMax,
         )
     result.bounds()
     return result

@@ -1,15 +1,18 @@
 """Reuse CAM's editor, native Path renderer and OpenGL CAM simulator."""
 
-from .i18n import tr
-from . import nc_document
-import FreeCAD as App
 from contextlib import contextmanager
+
 import FreeCADGui as Gui
-from PySide import QtCore, QtWidgets
 from Path.Main.Gui.Editor import CodeEditor
 from PathScripts import PathUtils
+from PySide import QtCore, QtWidgets
 
-from .program_backend import persist_source, parse_program, apply_preview
+import FreeCAD as App
+
+from . import nc_document
+from .i18n import tr
+from .program_backend import apply_preview, parse_program, persist_source
+from .program_documents import stored_source
 
 _panel = None
 
@@ -84,11 +87,7 @@ class LivePanel(QtWidgets.QDockWidget):
         self.timer.timeout.connect(self.apply_text)
 
         self._build_editor()
-        self.editor.setPlainText(
-            operation.LiveEditorSource
-            if hasattr(operation, "LiveEditorSource")
-            else "\n".join(operation.Gcode)
-        )
+        self.editor.setPlainText(stored_source(operation))
         # CodeEditor uses FreeCAD's own highlighter. Initialising with text
         # enables it; no second syntax-highlighting implementation is added.
         self.editor.textChanged.connect(self.text_changed)
@@ -521,9 +520,9 @@ class LivePanel(QtWidgets.QDockWidget):
         if source_property:
             self.source_dirty = None
             source = (
-                self.operation.LiveEditorSource
-                if source_property == "LiveEditorSource"
-                else "\n".join(self.operation.Gcode)
+                "\n".join(self.operation.Gcode)
+                if source_property == "Gcode"
+                else stored_source(self.operation)
             )
             if source != self.editor.toPlainText():
                 self.editor.setPlainText(source)
@@ -559,7 +558,9 @@ class LivePanel(QtWidgets.QDockWidget):
             if getattr(self, "preview_failed", False):
                 self.preview_failed = False
                 self.valid = getattr(getattr(self, "preview_result", None), "has_motion", self.valid)
-                self.status.setText(str(self.preview_error) if self.preview_error else tr('Simulation updated.'))
+                self.status.setText(
+                    str(self.preview_error) if self.preview_error else tr('Simulation updated.')
+                )
         except Exception as error:
             self.preview_failed = True
             if current is not None:

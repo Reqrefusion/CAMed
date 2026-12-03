@@ -1,10 +1,11 @@
 """Open FreeCAD's full ToolBit parameter dialog, applying accepted edits only."""
 
-from .i18n import tr
 from copy import deepcopy
-from .tool_backend import controllers
+
 from .editor_lifecycle import require_idle
+from .i18n import tr
 from .program_backend import require_document_idle
+from .tool_backend import controllers
 
 
 def _apply_parameters(document, tool, edited):
@@ -36,10 +37,11 @@ def _apply_parameters(document, tool, edited):
 
 
 def edit_parameters(owner, controller, parent, *, feeds_speeds=False):
-    import FreeCAD as App
-    from PySide import QtWidgets
     from Path.Tool.toolbit import ToolBit
     from Path.Tool.toolbit.ui.editor import ToolBitEditor
+    from PySide import QtWidgets
+
+    import FreeCAD as App
 
     require_idle()
     if owner.shutting_down or not owner.is_current():

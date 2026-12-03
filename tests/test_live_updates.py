@@ -1,6 +1,7 @@
 import types
 import unittest
 from unittest.mock import Mock
+
 from freecad.camed.live_updates import DocumentObserver
 
 
@@ -45,10 +46,11 @@ class ObserverTests(unittest.TestCase):
 
     def test_external_program_source_is_marked_but_internal_writes_are_ignored(self):
         self.owner.operation = self.obj
-        self.observer.slotChangedObject(self.obj, 'LiveEditorSource')
-        self.assertEqual(self.owner.source_dirty, 'LiveEditorSource')
+        self.obj.GCodeSource = 'G0 X5'
+        self.observer.slotChangedObject(self.obj, 'GCodeSource')
+        self.assertEqual(self.owner.source_dirty, 'GCodeSource')
         self.observer.slotChangedObject(self.obj, 'Gcode')
-        self.assertEqual(self.owner.source_dirty, 'LiveEditorSource')
+        self.assertEqual(self.owner.source_dirty, 'GCodeSource')
         self.owner.source_dirty = None
         self.owner.applying_program = True
         self.observer.slotChangedObject(self.obj, 'Gcode')

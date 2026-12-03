@@ -19,6 +19,7 @@ class CycleToolQtTests(unittest.TestCase):
 
     def setUp(self):
         from PySide import QtWidgets
+
         from freecad.camed import cycle_tool
 
         self.tool = cycle_tool

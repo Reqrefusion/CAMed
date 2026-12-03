@@ -1,9 +1,10 @@
 """G-code words, syntax diagnostics and modal-group checks; no FreeCAD dependency."""
 
-from .i18n import tr
 import math
 import re
+
 from .drill_cycles import CYCLES
+from .i18n import tr
 
 BLOCK_DELETE = re.compile(r'^/(?:[1-9](?=[A-Za-z]))?')
 WORD = re.compile(r"([A-Za-z])\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+))")
@@ -121,9 +122,7 @@ def parse_words(code, number):
     if set(values) - set("XYZIJRFTSHDPQ"):
         raise CodeError(
             number,
-            tr(
-                'The preview supports 3-axis XYZ milling. Additional axes and parameters are not supported.'
-            ),
+            tr('The preview supports 3-axis XYZ milling. Additional axes and parameters are not supported.'),
         )
     for letter in "THD":
         if letter in values and (values[letter] < 0 or not values[letter].is_integer()):

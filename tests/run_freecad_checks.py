@@ -1,10 +1,11 @@
 """Run from the FreeCAD distribution's python.exe (no GUI or user files needed)."""
 
-import FreeCAD  # noqa: F401 - initialize the embedded interpreter before other imports
 import os
 import unittest
 
 from freecad_test_environment import configure_test_paths
+
+import FreeCAD  # noqa: F401 - initialize the embedded interpreter before other imports
 
 root = configure_test_paths()
 

@@ -1,10 +1,10 @@
 """Catalog coverage and formatting contracts without a GUI dependency."""
 
 import ast
-from pathlib import Path
-from string import Formatter
 import unittest
 import xml.etree.ElementTree as ET
+from pathlib import Path
+from string import Formatter
 
 ROOT = Path(__file__).resolve().parents[1] / 'freecad' / 'camed'
 
@@ -24,11 +24,14 @@ class TranslationCatalogTests(unittest.TestCase):
             with self.subTest(source=source):
                 self.assertTrue(translation.text)
                 self.assertNotIn('type', translation.attrib)
-                fields = lambda text: {
-                    (name, spec, conversion)
-                    for _, name, spec, conversion in Formatter().parse(text)
-                    if name is not None
-                }
+
+                def fields(text):
+                    return {
+                        (name, spec, conversion)
+                        for _, name, spec, conversion in Formatter().parse(text)
+                        if name is not None
+                    }
+
                 self.assertEqual(fields(source), fields(translation.text))
                 self.assertEqual(source.count('\n'), translation.text.count('\n'))
 

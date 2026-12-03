@@ -1,7 +1,8 @@
 import math
 import unittest
+
+from freecad.camed.timeline import block_step, boundaries
 from freecad.camed.validation import preview
-from freecad.camed.timeline import boundaries, block_step
 
 
 class TimelineTests(unittest.TestCase):

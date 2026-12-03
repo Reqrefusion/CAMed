@@ -1,9 +1,9 @@
 """Reuse the library's native New Toolbit flow, then attach it to this Job."""
 
-from .i18n import tr
-from .tool_backend import MAX_TOOL_NUMBER, controllers
 from .editor_lifecycle import require_idle
+from .i18n import tr
 from .program_backend import require_document_idle
+from .tool_backend import MAX_TOOL_NUMBER, controllers
 
 
 def _require_owner(owner):

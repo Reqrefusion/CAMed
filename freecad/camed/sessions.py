@@ -1,11 +1,13 @@
 """CAMed projects: native CAM resources prepared behind the UI."""
 
+import FreeCADGui as Gui
+from PathScripts import PathUtils
+from PySide import QtWidgets
+
+import FreeCAD as App
+
 from .i18n import tr
 from .transactions import document_transaction
-import FreeCAD as App
-import FreeCADGui as Gui
-from PySide import QtWidgets
-from PathScripts import PathUtils
 
 
 def prepare_session(*, new_program=False, transaction=True):
@@ -15,6 +17,7 @@ def prepare_session(*, new_program=False, transaction=True):
     """
     from Path.Main import Job
     from Path.Main.Gui.Job import ViewProvider as JobViewProvider
+
     from .native_program import create
     from .stock_backend import clear_stock
 
@@ -23,9 +26,7 @@ def prepare_session(*, new_program=False, transaction=True):
     doc = App.ActiveDocument
     selected = [] if new_program else list(Gui.Selection.getSelection())
     # Reuse only a program owned by this editor. Ordinary CAM jobs remain separate.
-    candidates = (
-        [] if new_program else [op for op in doc.Objects if getattr(op, "LiveEditorManaged", False)]
-    )
+    candidates = [] if new_program else [op for op in doc.Objects if getattr(op, "LiveEditorManaged", False)]
     chosen = [op for op in selected if op in candidates]
     if not chosen and len(candidates) == 1:
         chosen = candidates

@@ -1,11 +1,12 @@
 """Stock setup as a standalone toolbar tool; reuse the existing stock form."""
 
-from .i18n import tr
-from . import nc_document
 import FreeCADGui as Gui
 from PySide import QtWidgets
-from .stock_panel import StockPanel
+
+from . import nc_document
+from .i18n import tr
 from .program_backend import require_document_idle
+from .stock_panel import StockPanel
 
 
 class StockDialog(QtWidgets.QDialog):

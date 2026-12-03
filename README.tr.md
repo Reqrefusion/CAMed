@@ -14,6 +14,8 @@ ayarları, delme çevrimleri ve simülasyon sunar.
 
 ## Kurulum
 
+CAMed, FreeCAD’in CAM G-code editörüne ve yerleşik delme çevrimi önizlemesine ihtiyaç duyar.
+
 1. FreeCAD’de **Araçlar → Eklenti Yöneticisi**’ni açın.
 2. Ayarlarda **Özel depolar** bölümüne [CAMed GitHub deposunu](https://github.com/Reqrefusion/CAMed)
    ekleyin ve dal olarak `main` girin.
@@ -32,5 +34,11 @@ ayarları, delme çevrimleri ve simülasyon sunar.
    için **FreeCAD projesini kaydet…** komutunu kullanın.
 
 Arayüz FreeCAD’in dil ayarını izler ve İngilizce ile Türkçeyi destekler.
+
+Program dosyaları ve simülasyon verileri yerel olarak FreeCAD’de işlenir.
+CAMed telemetri toplamaz ve çevrimiçi hizmet kullanmaz.
+
+Hata ve özellik istekleri için [GitHub’da konu açın](https://github.com/Reqrefusion/CAMed/issues).
+Güvenlik açıkları için [bildirim adımlarına](SECURITY.md) bakın.
 
 [Bakım notları](MAINTENANCE.tr.md) · [Lisans](LICENSE)

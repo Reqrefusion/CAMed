@@ -14,6 +14,8 @@ drilling cycles, and machining simulation.
 
 ## Installation
 
+CAMed requires FreeCAD's CAM G-code editor and native drilling-cycle preview.
+
 1. In FreeCAD, open **Tools → Addon Manager**.
 2. In its settings, add [the CAMed GitHub repository](https://github.com/Reqrefusion/CAMed)
    under **Custom repositories** and set the branch to `main`.
@@ -32,5 +34,11 @@ drilling cycles, and machining simulation.
    use **Save FreeCAD project…**.
 
 The interface follows FreeCAD’s language setting and supports English and Turkish.
+
+Program files and simulation data are processed locally in FreeCAD. CAMed has
+no telemetry or online services.
+
+For bugs or feature requests, [open an issue](https://github.com/Reqrefusion/CAMed/issues).
+See the [security policy](SECURITY.md) for vulnerability reports.
 
 [Maintenance notes](MAINTENANCE.md) · [License](LICENSE)

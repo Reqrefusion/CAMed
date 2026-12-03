@@ -1,14 +1,17 @@
 """Estimate imported NC stock using FreeCAD's own motion-edge geometry."""
 
 import math
+
 from .gcode_model import is_motion_line
 from .stock_definition import StockDefinition
 
 
 def estimate_definition(result, job):
-    import FreeCAD as App
     import Path
     from Path import Geom
+
+    import FreeCAD as App
+
     from .tool_backend import controllers
 
     if result.error:
@@ -56,6 +59,7 @@ def estimate_definition(result, job):
 
 def apply_import_stock(operation, result):
     from PathScripts import PathUtils
+
     from .stock_backend import apply_stock
 
     job = PathUtils.findParentJob(operation)

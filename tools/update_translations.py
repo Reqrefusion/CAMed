@@ -1,8 +1,8 @@
 """Update Qt TS catalogs from literal tr() calls. Run lrelease to compile QM files."""
 
 import ast
-from pathlib import Path
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1] / 'freecad' / 'camed'
 

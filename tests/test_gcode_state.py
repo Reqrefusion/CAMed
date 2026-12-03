@@ -1,4 +1,5 @@
 import unittest
+
 from freecad.camed.gcode_state import ProgramState
 from freecad.camed.gcode_syntax import CodeError
 

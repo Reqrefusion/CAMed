@@ -136,16 +136,14 @@ class SessionTests(unittest.TestCase):
         self.doc.commitTransaction.assert_not_called()
 
     def test_fresh_program_mode_skips_existing_program_and_selection(self):
-        old = types.SimpleNamespace(
-            LiveEditorManaged=True, Gcode=["G1 X99"], LiveEditorSource="keep", Name="Old"
-        )
+        old = types.SimpleNamespace(LiveEditorManaged=True, Gcode=["G1 X99"], GCodeSource="keep", Name="Old")
         self.doc.Objects = [old]
         self.modules["FreeCADGui"].Selection.getSelection.return_value = [old]
         op, created = self.sessions.prepare_session(new_program=True, transaction=False)
         self.assertTrue(created)
         self.assertIs(op, self.op)
         self.create_op.assert_called_once()
-        self.assertEqual(old.LiveEditorSource, "keep")
+        self.assertEqual(old.GCodeSource, "keep")
         self.assertEqual(old.Gcode, ["G1 X99"])
         self.doc.openTransaction.assert_not_called()
         self.doc.commitTransaction.assert_not_called()

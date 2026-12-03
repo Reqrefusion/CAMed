@@ -1,8 +1,9 @@
 """Actual parser snapshots/readout semantics, without FreeCAD or GUI stubs."""
 
 import unittest
+
+from freecad.camed.info_state import diagnostic, readout
 from freecad.camed.validation import preview
-from freecad.camed.info_state import readout, diagnostic
 
 
 class ReadoutTests(unittest.TestCase):

@@ -1,16 +1,19 @@
 """Plain G-code file handling through FreeCAD's import/export interface."""
 
-from .i18n import tr
-from . import nc_document
-from .transactions import document_transaction
-from pathlib import Path
 import codecs
 import os
 import re
 import tempfile
+from pathlib import Path
+
 import FreeCAD as App
-from .editor_lifecycle import close_editor as _close_editor, require_idle
-from .program_documents import bind_path, initialize_program, new_document
+
+from . import nc_document
+from .editor_lifecycle import close_editor as _close_editor
+from .editor_lifecycle import require_idle
+from .i18n import tr
+from .program_documents import bind_path, initialize_program, new_document, stored_source
+from .transactions import document_transaction
 
 EXTENSIONS = (".nc", ".ngc", ".tap", ".gcode")
 FILTER = "G-code (*.nc *.ngc *.tap *.gcode)"
@@ -23,7 +26,7 @@ def _decode_source(raw):
         (codecs.BOM_UTF16_BE, "utf-16-be"),
     ):
         if raw.startswith(bom):
-            return raw[len(bom):].decode(encoding), encoding, bom
+            return raw[len(bom) :].decode(encoding), encoding, bom
     # Turkish Windows NC files are often saved as ANSI rather than UTF-8.
     for encoding in ("utf-8", "cp1254", "cp1252"):
         try:
@@ -67,7 +70,9 @@ def write_source(filename, source, *, preserve_format=False):
     try:
         data = bom + normalized.replace("\n", newline).encode(encoding)
     except UnicodeEncodeError as error:
-        raise ValueError(tr('Some characters cannot be saved in the original encoding. Use Save As to save a UTF-8 copy.')) from error
+        raise ValueError(
+            tr('Some characters cannot be saved in the original encoding. Use Save As to save a UTF-8 copy.')
+        ) from error
 
     descriptor, temporary = tempfile.mkstemp(prefix=".camed-", suffix=".tmp", dir=resolved.parent)
     try:
@@ -96,9 +101,7 @@ def source_for(operation):
     if owner is not None:
         return owner.editor.toPlainText()
     # An empty edited program is valid source; do not fall back to older commands.
-    return (
-        operation.LiveEditorSource if hasattr(operation, "LiveEditorSource") else "\n".join(operation.Gcode)
-    )
+    return stored_source(operation)
 
 
 def save_operation(operation, filename):
@@ -125,6 +128,7 @@ def _load(filename, doc, source=None, *, rename_document=False):
     if source is None:
         source = read_source(filename)
     import FreeCADGui as Gui
+
     from .program_backend import require_document_idle
 
     require_idle()
@@ -152,9 +156,9 @@ def _load(filename, doc, source=None, *, rename_document=False):
         # The import is committed. A view failure must not trigger an import retry.
         from PySide import QtWidgets
 
-        message = tr('Imported {filename} into {document}. The editor view could not be opened or updated.').format(
-            filename=Path(filename).name, document=doc.Label
-        )
+        message = tr(
+            'Imported {filename} into {document}. The editor view could not be opened or updated.'
+        ).format(filename=Path(filename).name, document=doc.Label)
         App.Console.PrintWarning(f'{message}\n{error}\n')
         QtWidgets.QMessageBox.warning(Gui.getMainWindow(), tr('G-code imported'), f'{message}\n{error}')
         return doc
@@ -164,6 +168,7 @@ def _load(filename, doc, source=None, *, rename_document=False):
 
 def _show_imported_program(operation, source, filename):
     import FreeCADGui as Gui
+
     from . import panel
 
     # The workbench's activation hook must also select the newly imported program.

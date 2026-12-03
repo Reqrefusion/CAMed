@@ -7,9 +7,10 @@ _tracker = None
 
 class DocumentFollower:
     def __init__(self):
-        import FreeCAD as App
         import FreeCADGui as Gui
         from PySide import QtCore
+
+        import FreeCAD as App
 
         self.following = True
         self.active = True
@@ -74,8 +75,10 @@ class DocumentFollower:
         )
 
     def sync(self):
-        import FreeCAD as App
         import FreeCADGui as Gui
+
+        import FreeCAD as App
+
         from . import panel
 
         if not self.following or not self.active or self.switching:
@@ -120,9 +123,7 @@ class DocumentFollower:
         except (ReferenceError, RuntimeError) as error:
             # Stop this handoff after one report; never flood Qt's event handler.
             self.following = False
-            App.Console.PrintError(
-                tr('CAMed could not switch documents: {error}\n').format(error=error)
-            )
+            App.Console.PrintError(tr('CAMed could not switch documents: {error}\n').format(error=error))
         finally:
             self.switching = False
 

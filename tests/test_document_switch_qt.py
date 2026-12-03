@@ -7,6 +7,7 @@ import types
 import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
+
 import test_inspection_qt as lifecycle
 
 
@@ -17,7 +18,7 @@ class DocumentSwitchQtTests(unittest.TestCase):
     setUpClass = classmethod(lifecycle.InspectionQtTests.setUpClass.__func__)
 
     def setUp(self):
-        from freecad.camed import panel, editor_documents
+        from freecad.camed import editor_documents, panel
 
         self.module, self.documents = panel, editor_documents
         self.names = []
@@ -75,10 +76,10 @@ class DocumentSwitchQtTests(unittest.TestCase):
     def add_program(self, doc, source):
         op = doc.addObject('App::FeaturePython', 'Program')
         op.addProperty('App::PropertyStringList', 'Gcode')
-        op.addProperty('App::PropertyString', 'LiveEditorSource')
+        op.addProperty('App::PropertyString', 'GCodeSource')
         op.addProperty('App::PropertyBool', 'LiveEditorManaged')
         op.LiveEditorManaged = True
-        op.LiveEditorSource = source
+        op.GCodeSource = source
         return op
 
     def settle(self):
@@ -98,7 +99,7 @@ class DocumentSwitchQtTests(unittest.TestCase):
             opened = self.module.show_panel()
         self.assertIs(opened.operation, second)
         self.assertEqual(opened.editor.toPlainText(), 'G0 X2')
-        self.assertEqual(first.LiveEditorSource, 'G0 X10')
+        self.assertEqual(first.GCodeSource, 'G0 X10')
         self.module.Gui.Selection.getSelection.return_value = []
         self.assertIs(self.module.show_panel(), opened)
 
@@ -111,7 +112,7 @@ class DocumentSwitchQtTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             for name, source in [('updated', 'G0 X2'), ('empty', '')]:
                 with self.subTest(name=name):
-                    op.LiveEditorSource = source
+                    op.GCodeSource = source
                     saved = Path(folder) / (name + '.nc')
                     exported = Path(folder) / (name + '-export.nc')
                     file_io.save_operation(op, saved)
@@ -126,7 +127,7 @@ class DocumentSwitchQtTests(unittest.TestCase):
         second, op2 = self.program('SecondNC', 'G1 X22 F100')
         self.settle()
         self.assertIs(self.module._panel.operation, op2)
-        self.assertEqual(op1.LiveEditorSource, 'G1 X111 F100')
+        self.assertEqual(op1.GCodeSource, 'G1 X111 F100')
         self.module._panel.editor.setPlainText('G1 X222 F100')
         for index in range(8):
             doc, op, source = (
@@ -186,7 +187,7 @@ class DocumentSwitchQtTests(unittest.TestCase):
         self.App.setActiveDocument(first.Name)
         self.settle()
         self.assertFalse(owner.isVisible())
-        op.LiveEditorSource = 'G1 X99 F100'
+        op.GCodeSource = 'G1 X99 F100'
         fresh = self.module.show_panel(operation=op)
         self.assertIsNot(fresh, owner)
         self.assertEqual(fresh.editor.toPlainText(), 'G1 X99 F100')

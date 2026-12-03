@@ -1,17 +1,18 @@
-"""Exercise the installed FreeCAD Python expander; only Path.Command is adapted.
+"""Exercise the installed FreeCAD Python expander; adapt the native Path types for the test.
 Set FREECAD_CAM_ROOT to the distribution's Mod/CAM directory to enable.
 """
 
 import importlib.util
 import os
-from pathlib import Path
 import sys
 import types
 import unittest
+from pathlib import Path
 from unittest.mock import Mock, patch
-from freecad.camed.validation import preview
-from freecad.camed.timeline import boundaries, block_step
+
 from freecad.camed.info_state import readout
+from freecad.camed.timeline import block_step, boundaries
+from freecad.camed.validation import preview
 
 ROOT = os.environ.get('FREECAD_CAM_ROOT')
 
@@ -32,6 +33,7 @@ class NativeCyclesTests(unittest.TestCase):
         root = Path(ROOT)
         path = types.ModuleType('Path')
         path.Command = Command
+        path.Path = object  # FreeCAD’s expand_path annotation also needs this name.
         path.Log = Mock()
         path.Log.Level.INFO = 1
         path.Geom = types.SimpleNamespace(CmdMoveDrill=['G73', 'G81', 'G82', 'G83', 'G85'])

@@ -1,6 +1,7 @@
 """Keep source persistence separate from the replaceable native preview."""
 
 from .i18n import tr
+from .program_documents import SOURCE_PROPERTY
 from .transactions import document_transaction
 
 
@@ -12,12 +13,13 @@ def require_document_idle(document):
 
 def persist_source(operation, source):
     """Write raw text before a preview transaction, without recomputing geometry."""
-    if hasattr(operation, 'LiveEditorSource') and operation.LiveEditorSource == source:
+    current = getattr(operation, SOURCE_PROPERTY, None)
+    if current == source:
         return False
     require_document_idle(operation.Document)
-    if not hasattr(operation, 'LiveEditorSource'):
-        operation.addProperty('App::PropertyString', 'LiveEditorSource', 'CAMed')
-    operation.LiveEditorSource = source
+    if current is None:
+        operation.addProperty('App::PropertyString', SOURCE_PROPERTY, 'CAMed')
+    operation.GCodeSource = source
     return True
 
 

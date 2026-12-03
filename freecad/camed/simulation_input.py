@@ -4,13 +4,14 @@ Python exceptions cannot recover a native renderer crash. Never reset its last
 good snapshot while stock/tools are incomplete or a profile is malformed.
 """
 
-from .gcode_model import is_motion_line
-from .i18n import tr
 import math
 import re
-from .tool_backend import controllers
+
+from .gcode_model import is_motion_line
+from .i18n import tr
 from .scene_state import signature
 from .timeline import boundaries
+from .tool_backend import controllers
 
 FLOAT_MAX = 3.402823466e38
 GEOMETRY_LIMIT = math.sqrt(FLOAT_MAX / 16)
@@ -32,9 +33,7 @@ def solid(shape, label):
     lengths = [scalar(getattr(box, axis), label, True) for axis in ("XLength", "YLength", "ZLength")]
     # Native segment lengths are computed with float squares.
     if sum(length * length for length in lengths) > FLOAT_MAX:
-        raise ValueError(
-            tr("{label} dimensions exceed the simulation's numeric range.").format(label=label)
-        )
+        raise ValueError(tr("{label} dimensions exceed the simulation's numeric range.").format(label=label))
     return max(lengths)
 
 

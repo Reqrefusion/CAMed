@@ -1,5 +1,6 @@
 import unittest
-from freecad.camed.nc_text import renumber, remove_numbers
+
+from freecad.camed.nc_text import remove_numbers, renumber
 from freecad.camed.validation import preview
 
 
@@ -59,9 +60,10 @@ class NCTextTests(unittest.TestCase):
         source = '  /1N20G1X10F100\n\tN30 G0 Z5\nN40 (N99 comment)\n; N50 note\nO123\n%\n'
         removed = remove_numbers(source)
         self.assertEqual(removed, '  /1G1X10F100\n\tG0 Z5\n(N99 comment)\n; N50 note\nO123\n%\n')
-        moves = lambda text: [
-            line for line in preview(text).lines if line.startswith(("G0 ", "G1 ", "G2 ", "G3 "))
-        ]
+
+        def moves(text):
+            return [line for line in preview(text).lines if line.startswith(("G0 ", "G1 ", "G2 ", "G3 "))]
+
         self.assertEqual(moves(source), moves(removed))
 
     def test_remove_spaced_numbers_is_idempotent_and_keeps_unrelated_words(self):

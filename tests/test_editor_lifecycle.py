@@ -3,6 +3,7 @@ import sys
 import types
 import unittest
 from unittest.mock import Mock, patch
+
 from freecad.camed import editor_lifecycle
 
 
@@ -15,9 +16,7 @@ class EditorLifecycleTests(unittest.TestCase):
         self.panel._panel = self.owner
         self.gui = types.ModuleType('FreeCADGui')
         self.gui.Control = types.SimpleNamespace(activeDialog=Mock(return_value=None))
-        self.scope = patch.dict(
-            sys.modules, {'freecad.camed.panel': self.panel, 'FreeCADGui': self.gui}
-        )
+        self.scope = patch.dict(sys.modules, {'freecad.camed.panel': self.panel, 'FreeCADGui': self.gui})
         self.scope.start()
         self.addCleanup(self.scope.stop)
         package = importlib.import_module('freecad.camed')

@@ -1,7 +1,8 @@
 """Adapt normalized source cycles to FreeCAD's own drill-cycle expander."""
 
-from .i18n import tr
 import math
+
+from .i18n import tr
 
 CYCLES = (73, 81, 82, 83)
 MAX_PECKS = 10000

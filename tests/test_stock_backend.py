@@ -3,11 +3,11 @@
 import importlib
 import sys
 import types
-from collections import namedtuple
 import unittest
+from collections import namedtuple
 from unittest.mock import Mock, patch
-from freecad.camed.stock_definition import StockDefinition
 
+from freecad.camed.stock_definition import StockDefinition
 
 Vector = namedtuple('Vector', 'x y z')
 Placement = namedtuple('Placement', 'Base Rotation')
@@ -181,9 +181,7 @@ class StockBackendTests(unittest.TestCase):
         self.assertEqual(current.x, 20)
 
     def test_external_native_cylinder_edit_updates_radius_and_keeps_bottom_origin(self):
-        spec = StockDefinition(
-            kind="cylinder", diameter=20, height=10, origin="bottom_center", x=3, y=4, z=5
-        )
+        spec = StockDefinition(kind="cylinder", diameter=20, height=10, origin="bottom_center", x=3, y=4, z=5)
         self.backend.apply_stock(self.job, spec)
         self.job.Stock.Radius = 15
         self.job.Stock.Height = 12

@@ -1,5 +1,6 @@
 import unittest
 from dataclasses import replace
+
 from freecad.camed.cycle_builder import CycleSpec, build_block, insertion_context
 
 

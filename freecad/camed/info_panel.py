@@ -1,7 +1,8 @@
 """Small native Qt readout with expandable full diagnostics."""
 
-from .i18n import tr
 from PySide import QtCore, QtWidgets
+
+from .i18n import tr
 from .info_state import diagnostic
 
 

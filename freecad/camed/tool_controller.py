@@ -1,10 +1,10 @@
 """Native job controller number edits and removal."""
 
-from .i18n import tr
-from .transactions import document_transaction
-from .tool_backend import MAX_TOOL_NUMBER, controllers
 from .editor_lifecycle import require_idle
+from .i18n import tr
 from .program_backend import require_document_idle
+from .tool_backend import MAX_TOOL_NUMBER, controllers
+from .transactions import document_transaction
 
 
 def _require_controller(owner, controller):

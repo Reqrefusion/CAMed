@@ -3,6 +3,7 @@ import types
 import unittest
 from contextlib import contextmanager
 from unittest.mock import Mock, patch
+
 from freecad.camed.tool_parameters import edit_parameters
 
 

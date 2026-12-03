@@ -3,9 +3,9 @@
 from dataclasses import replace
 from decimal import Decimal
 
-from .i18n import tr
 from PySide import QtCore, QtWidgets
-from .stock_definition import StockDefinition
+
+from .i18n import tr
 from .stock_backend import load_definition, stock_rotation, validate_dimensions
 
 
@@ -62,22 +62,31 @@ class StockPanel(QtWidgets.QWidget):
         layout.addWidget(self.pages)
         top_center = (tr('Top center'), 'top_center')
         bottom_center = (tr('Bottom center'), 'bottom_center')
-        self.box_origin = self.origin_combo((
-            (tr('Top corner'), 'top_corner'), top_center,
-            (tr('Bottom corner'), 'bottom_corner'), bottom_center,
-        ))
+        self.box_origin = self.origin_combo(
+            (
+                (tr('Top corner'), 'top_corner'),
+                top_center,
+                (tr('Bottom corner'), 'bottom_corner'),
+                bottom_center,
+            )
+        )
         self.cylinder_origin = self.origin_combo((top_center, bottom_center))
         self.geometry_page(
-            'box_dimensions', self.box_origin,
+            'box_dimensions',
+            self.box_origin,
             (('length', tr('Length (X)')), ('width', tr('Width (Y)')), ('height', tr('Height (Z)'))),
         )
         self.bounds_page()
         self.geometry_page(
-            'cylinder', self.cylinder_origin, (('diameter', tr('Diameter')), ('height', tr('Height (Z)'))),
+            'cylinder',
+            self.cylinder_origin,
+            (('diameter', tr('Diameter')), ('height', tr('Height (Z)'))),
         )
 
         if not stock_rotation(job.Stock).isIdentity():
-            layout.addWidget(QtWidgets.QLabel(tr('Coordinates and Z levels use the rotated stock axes.'), self))
+            layout.addWidget(
+                QtWidgets.QLabel(tr('Coordinates and Z levels use the rotated stock axes.'), self)
+            )
         self.summary = QtWidgets.QLabel(self)
         self.summary.setWordWrap(True)
         self.summary.setFrameShape(QtWidgets.QFrame.StyledPanel)

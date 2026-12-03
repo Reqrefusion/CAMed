@@ -5,8 +5,9 @@ import sys
 import types
 import unittest
 from unittest.mock import patch
-from freecad.camed.validation import preview
+
 from freecad.camed.info_state import readout
+from freecad.camed.validation import preview
 
 
 class Signal:

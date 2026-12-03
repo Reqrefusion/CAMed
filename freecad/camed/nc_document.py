@@ -20,7 +20,6 @@ class NCState:
         self.source_modified = modified
         self.sync()
 
-
     def mark_project_modified(self):
         self.project_modified = True
         self.sync()

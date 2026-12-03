@@ -1,11 +1,11 @@
 """Check plain-source preservation and failure-safe writes without FreeCAD/Qt."""
 
 import importlib
-from pathlib import Path
 import sys
 import tempfile
 import types
 import unittest
+from pathlib import Path
 from unittest.mock import Mock, patch
 
 
@@ -23,7 +23,7 @@ class FileIOTests(unittest.TestCase):
         self.target = Path(self.temporary.name) / "part.nc"
         self.operation = types.SimpleNamespace(
             LiveEditorManaged=True,
-            LiveEditorSource="G1 X10 F100\nG0 Z",
+            GCodeSource="G1 X10 F100\nG0 Z",
             Gcode=["G1 X10 F100"],
             addProperty=Mock(),
         )
@@ -89,7 +89,7 @@ class FileIOTests(unittest.TestCase):
             self.assertTrue(gui_doc.Modified)
 
     def test_empty_source_does_not_restore_old_commands(self):
-        self.operation.LiveEditorSource = ""
+        self.operation.GCodeSource = ""
         self.io.save_operation(self.operation, str(self.target))
         self.assertEqual(self.target.read_bytes(), b"")
 
@@ -113,7 +113,7 @@ class FileIOTests(unittest.TestCase):
     def test_export_is_copy_and_does_not_change_save_destination(self):
         self.operation.CAMEditorGCodePath = "original.nc"
         self.io.export([self.operation], str(self.target))
-        self.assertEqual(self.target.read_text(), self.operation.LiveEditorSource)
+        self.assertEqual(self.target.read_text(), self.operation.GCodeSource)
         self.assertEqual(self.operation.CAMEditorGCodePath, "original.nc")
 
     def test_export_refuses_ambiguous_document(self):
@@ -124,7 +124,7 @@ class FileIOTests(unittest.TestCase):
         self.assertFalse(self.target.exists())
 
     def test_export_follows_job_and_stock_in_a_multiple_program_document(self):
-        other = types.SimpleNamespace(LiveEditorManaged=True, LiveEditorSource='M30')
+        other = types.SimpleNamespace(LiveEditorManaged=True, GCodeSource='M30')
         doc = types.SimpleNamespace(Objects=[other, self.operation])
         stock = types.SimpleNamespace(Document=doc)
         job = types.SimpleNamespace(
@@ -136,7 +136,7 @@ class FileIOTests(unittest.TestCase):
         stock.InList = [job]
         for selected in ([job], [stock], [job, stock, self.operation]):
             self.io.export(selected, str(self.target))
-            self.assertEqual(self.target.read_text(), self.operation.LiveEditorSource)
+            self.assertEqual(self.target.read_text(), self.operation.GCodeSource)
 
     def test_unrelated_or_mixed_selection_does_not_overwrite_export(self):
         unrelated = types.SimpleNamespace(Document=types.SimpleNamespace(Objects=[self.operation]))
@@ -170,11 +170,11 @@ class FileIOTests(unittest.TestCase):
         original.write_bytes("(Çelik)\r\nG1 X1\r\n".encode("cp1254"))
         self.operation.CAMEditorGCodePath = str(original)
         renamed = original.with_name("copy.NC")
-        self.operation.LiveEditorSource = "(Çelik)\nG1 X2\n"
+        self.operation.GCodeSource = "(Çelik)\nG1 X2\n"
         self.assertTrue(self.save_with_dialog(renamed, save_as=True))
         self.assertEqual(renamed.read_bytes(), "(Çelik)\nG1 X2\n".encode("utf-8"))
         self.assertEqual(self.operation.CAMEditorGCodePath, str(renamed.resolve()))
-        self.operation.LiveEditorSource = "G1 X3\n"
+        self.operation.GCodeSource = "G1 X3\n"
         qt = types.ModuleType("PySide")
         qt.QtWidgets = types.SimpleNamespace()
         with patch.dict(sys.modules, {"PySide": qt, "FreeCADGui": types.ModuleType("FreeCADGui")}):
@@ -193,7 +193,7 @@ class FileIOTests(unittest.TestCase):
             with self.subTest(encoding=encoding):
                 self.target.write_bytes(bom + newline.join(("(Çelik)", "G1 X1", "")).encode(encoding))
                 self.operation.CAMEditorGCodePath = str(self.target)
-                self.operation.LiveEditorSource = "(Çelik)\nG1 X2\n"
+                self.operation.GCodeSource = "(Çelik)\nG1 X2\n"
                 self.io.save_operation(self.operation, self.target)
                 self.assertEqual(
                     self.target.read_bytes(), bom + newline.join(("(Çelik)", "G1 X2", "")).encode(encoding)
@@ -203,7 +203,7 @@ class FileIOTests(unittest.TestCase):
         original = "(Çelik)\r\nG1 X1\r\n".encode("cp1254")
         self.target.write_bytes(original)
         self.operation.CAMEditorGCodePath = str(self.target)
-        self.operation.LiveEditorSource = "(工程)\nG1 X2\n"
+        self.operation.GCodeSource = "(工程)\nG1 X2\n"
         with self.assertRaisesRegex(ValueError, "Save As"):
             self.io.save_operation(self.operation, self.target)
         self.assertEqual(self.target.read_bytes(), original)
@@ -252,7 +252,7 @@ class FileIOTests(unittest.TestCase):
         gui.open.assert_called_once_with(filename)
 
     def test_import_loads_program_header_and_modal_source_into_editor(self):
-        del self.operation.LiveEditorSource
+        del self.operation.GCodeSource
         self.operation.Document = doc = types.SimpleNamespace(
             Name="Imported",
             Label="Existing project",
@@ -281,7 +281,7 @@ class FileIOTests(unittest.TestCase):
         self.app.Console = types.SimpleNamespace(PrintMessage=Mock())
         with patch.dict(sys.modules, {"FreeCADGui": gui, "freecad.camed.sessions": sessions}):
             self.io._load(str(self.target), doc, source)
-        self.assertEqual(self.operation.LiveEditorSource, source)
+        self.assertEqual(self.operation.GCodeSource, source)
         self.assertIn("G1 X220 F1000", self.operation.Gcode)
         self.stock_import.assert_called_once()
         self.assertIs(self.stock_import.call_args.args[0], self.operation)
@@ -310,7 +310,7 @@ class FileIOTests(unittest.TestCase):
             patch.object(self.io, 'show_open_error') as import_error,
         ):
             self.assertIs(self.io.insert(str(self.target), 'Existing'), doc)
-        self.assertEqual(operation.LiveEditorSource, 'G0 X5')
+        self.assertEqual(operation.GCodeSource, 'G0 X5')
         sessions.prepare_session.assert_called_once()
         doc.commitTransaction.assert_called_once()
         doc.abortTransaction.assert_not_called()
@@ -357,7 +357,7 @@ class FileIOTests(unittest.TestCase):
         self.app.setActiveDocument.assert_not_called()
 
     def test_reusing_an_existing_program_is_refused_before_any_source_write(self):
-        original = self.operation.LiveEditorSource
+        original = self.operation.GCodeSource
         doc = types.SimpleNamespace(
             Name="Existing",
             HasPendingTransaction=False,
@@ -373,7 +373,7 @@ class FileIOTests(unittest.TestCase):
         with patch.dict(sys.modules, {"FreeCADGui": gui, "freecad.camed.sessions": sessions}):
             with self.assertRaises(ValueError):
                 self.io._load("new.nc", doc, "G1 X99 F100")
-        self.assertEqual(self.operation.LiveEditorSource, original)
+        self.assertEqual(self.operation.GCodeSource, original)
         doc.abortTransaction.assert_called_once()
         doc.commitTransaction.assert_not_called()
 

@@ -1,12 +1,13 @@
 """Build editor blocks with FreeCAD's original drilling toolpath generator."""
 
-from .i18n import tr
-from dataclasses import dataclass, replace
 import math
+from dataclasses import dataclass, replace
+
 from .drill_cycles import CYCLES, MAX_PECKS
-from .validation import preview
 from .gcode_syntax import format_number
+from .i18n import tr
 from .tool_backend import MAX_TOOL_NUMBER
+from .validation import preview
 
 CYCLE_DECIMALS = 3
 
@@ -95,9 +96,10 @@ def build_block(spec, context=None):
     if context is not None and context.modal_motion in CYCLES:
         raise ValueError(tr('End the current cycle with G80 first.'))
     try:
-        import FreeCAD as App
         import Part
         from Path.Base.Generator import drill
+
+        import FreeCAD as App
     except ImportError as error:
         raise ValueError(tr('Could not load the FreeCAD drilling generator.')) from error
     clearance = f'G0 Z{format_number(spec.clearance, decimals=CYCLE_DECIMALS)}'

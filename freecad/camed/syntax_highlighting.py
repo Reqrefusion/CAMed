@@ -7,7 +7,6 @@ from PySide import QtGui
 from .drill_cycles import CYCLES
 from .gcode_syntax import WORD, code_mask
 
-
 MOTION_COLORS = {0: 'rapid', 1: 'linear', 2: 'clockwise', 3: 'counterclockwise'}
 MOTION_COLORS.update(dict.fromkeys(CYCLES, 'cycle'))
 COLORS = {
@@ -25,10 +24,7 @@ COLORS = {
 
 def _luminance(color):
     channels = color.getRgbF()[:3]
-    linear = [
-        c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
-        for c in channels
-    ]
+    linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
     return sum(weight * value for weight, value in zip((0.2126, 0.7152, 0.0722), linear))
 
 

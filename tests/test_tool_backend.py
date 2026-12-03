@@ -2,8 +2,9 @@ import sys
 import types
 import unittest
 from unittest.mock import patch
-from freecad.camed.validation import preview
+
 from freecad.camed.tool_backend import update_operations
+from freecad.camed.validation import preview
 
 
 def operation(name):
@@ -14,7 +15,7 @@ def operation(name):
         ViewObject=types.SimpleNamespace(),
         addProperty=lambda *args: None,
         touch=lambda: None,
-        LiveEditorSource='original full source',
+        GCodeSource='original full source',
     )
 
 
@@ -59,7 +60,7 @@ class ToolBackendTests(unittest.TestCase):
         self.assertIs(ops[1].ToolController, self.controllers[2])
         self.assertIs(ops[1].CAMEditorProgram, self.anchor)
         self.assertEqual(self.job.Operations.Group, [self.other] + ops)
-        self.assertEqual(self.anchor.LiveEditorSource, 'original full source')
+        self.assertEqual(self.anchor.GCodeSource, 'original full source')
 
     def test_edit_reuses_and_then_removes_old_sections(self):
         first = self.update('T6 M6\nG0 Z10\nT8 M6\nG1 X20 F100')

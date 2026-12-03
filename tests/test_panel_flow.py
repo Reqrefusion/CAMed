@@ -123,7 +123,7 @@ class PanelFlowTests(unittest.TestCase):
         p.apply_text()
         self.assertFalse(p.valid)
         self.assertEqual(p.operation.Gcode, [])
-        self.assertEqual(p.operation.LiveEditorSource, "G1 X")
+        self.assertEqual(p.operation.GCodeSource, "G1 X")
         self.assertFalse(p.operation.Visibility)
         old_simulation.cancel.assert_not_called()
         old_simulation.reload.assert_not_called()
@@ -138,7 +138,7 @@ class PanelFlowTests(unittest.TestCase):
         self.assertTrue(p.valid)
         self.assertTrue(p.operation.Visibility)
         self.assertEqual(p.operation.Gcode, ["G1 X25 F300"])
-        self.assertEqual(p.operation.LiveEditorSource, "G1 X25 F300\nG0 Z")
+        self.assertEqual(p.operation.GCodeSource, "G1 X25 F300\nG0 Z")
         p.simulation.reload.assert_called_once_with(autoplay=False, preserve_camera=True)
         self.assertIn('Line 2', p.status.setText.call_args[0][0])
 
@@ -357,8 +357,8 @@ class PanelFlowTests(unittest.TestCase):
 
     def test_external_full_source_updates_editor_and_preview(self):
         p = self.panel
-        p.source_dirty = 'LiveEditorSource'
-        p.operation.LiveEditorSource = 'G1 X25 F100'
+        p.source_dirty = 'GCodeSource'
+        p.operation.GCodeSource = 'G1 X25 F100'
         p.apply_text = Mock()
         p.sync_scene()
         p.editor.setPlainText.assert_called_once_with('G1 X25 F100')
@@ -504,10 +504,10 @@ class PanelFlowTests(unittest.TestCase):
 
     def test_parse_failure_still_preserves_full_source(self):
         p = self.panel
-        p.operation.LiveEditorSource = "old source"
+        p.operation.GCodeSource = "old source"
         with patch.object(self.module, "parse_program", side_effect=ValueError("bad controller")):
             p.apply_text()
-        self.assertEqual(p.operation.LiveEditorSource, "G1 X10 F100")
+        self.assertEqual(p.operation.GCodeSource, "G1 X10 F100")
         self.assertTrue(p.preview_failed)
         p.document.openTransaction.assert_not_called()
 
@@ -516,17 +516,17 @@ class PanelFlowTests(unittest.TestCase):
         self.module.App.ActiveDocument = None
         self.assertFalse(p.is_current())
         p.flush_source()
-        self.assertEqual(p.operation.LiveEditorSource, "G1 X10 F100")
+        self.assertEqual(p.operation.GCodeSource, "G1 X10 F100")
         self.assertFalse(p.applying_program)
         p.document.recompute.assert_not_called()
 
     def test_native_pending_transaction_defers_preview_without_mutating_source(self):
         p = self.panel
         p.document.HasPendingTransaction = True
-        p.operation.LiveEditorSource = "old source"
+        p.operation.GCodeSource = "old source"
         p.apply_text()
         self.assertTrue(p.pending_code)
-        self.assertEqual(p.operation.LiveEditorSource, "old source")
+        self.assertEqual(p.operation.GCodeSource, "old source")
         p.document.openTransaction.assert_not_called()
 
     def test_close_during_a_native_task_is_rejected_before_teardown(self):

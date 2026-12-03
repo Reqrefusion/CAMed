@@ -1,8 +1,8 @@
 """Bind native CAM controllers to consecutive G-code tool sections."""
 
-from .gcode_model import is_motion_line, position_words
 from collections import Counter
 
+from .gcode_model import is_motion_line, position_words
 
 # Upper bound of the native ToolController's ToolNumber property.
 MAX_TOOL_NUMBER = 10000

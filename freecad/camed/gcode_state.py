@@ -1,21 +1,22 @@
 """Modal G-code state with separate mode, machine, cycle and motion handlers."""
 
-from .i18n import tr
 import math
 import re
 from dataclasses import dataclass, field
+
 from .drill_cycles import CYCLES
-from .gcode_model import BlockState, is_motion_line
 from .gcode_geometry import arc_center
+from .gcode_model import BlockState, is_motion_line
 from .gcode_syntax import (
     BLOCK_DELETE,
-    CodeError,
     MODAL_GROUPS,
-    parse_words,
-    validate_commands,
-    strip_comments,
+    CodeError,
     format_number,
+    parse_words,
+    strip_comments,
+    validate_commands,
 )
+from .i18n import tr
 
 KINDS = {
     "(blank or comment)": tr('Comment / blank'),
@@ -163,9 +164,9 @@ class ProgramState:
                 if self.tool_numbers.get(self.selected_tool, 0) > 1:
                     raise CodeError(
                         number,
-                        tr(
-                            'T{value1} is assigned to multiple tool controllers. Use unique numbers.'
-                        ).format(value1=self.selected_tool),
+                        tr('T{value1} is assigned to multiple tool controllers. Use unique numbers.').format(
+                            value1=self.selected_tool
+                        ),
                     )
             self.tool = self.selected_tool
             if self.tool_numbers is not None and self.tool_numbers.get(self.tool, 0) == 1:
@@ -324,9 +325,7 @@ class ProgramState:
             return
         if code.startswith("/"):
             code = BLOCK_DELETE.sub('', code, count=1)
-            self.notice(
-                tr('Block delete is assumed off. Lines starting with / are included in the preview.')
-            )
+            self.notice(tr('Block delete is assumed off. Lines starting with / are included in the preview.'))
         values, gcodes, mcodes = parse_words(code, number)
         if not values and not gcodes and not mcodes:
             yield "(line number)"
@@ -350,9 +349,7 @@ class ProgramState:
                 self.position.update({key: value for key, value in params.items() if key in "XYZ"})
                 self.moved = True
                 yield (
-                    command
-                    + " "
-                    + " ".join(f"{key}{format_number(value)}" for key, value in params.items())
+                    command + " " + " ".join(f"{key}{format_number(value)}" for key, value in params.items())
                 )
             return
         else:

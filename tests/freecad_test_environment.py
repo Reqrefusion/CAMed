@@ -1,8 +1,8 @@
 """Load the checkout under test even when FreeCAD preloads the installed addon."""
 
 import os
-from pathlib import Path
 import sys
+from pathlib import Path
 
 
 def configure_test_paths():
@@ -21,7 +21,5 @@ def configure_test_paths():
     vars(freecad).pop('camed', None)
     from freecad import camed
 
-    assert (
-        Path(camed.__file__).resolve() == (root / 'freecad/camed/__init__.py').resolve()
-    )
+    assert Path(camed.__file__).resolve() == (root / 'freecad/camed/__init__.py').resolve()
     return root

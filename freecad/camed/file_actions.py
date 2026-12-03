@@ -4,9 +4,10 @@ Original FreeCAD commands remain registered and connected. Their visible
 menu/toolbar actions and shortcuts are restored when leaving the workbench.
 """
 
-from .i18n import tr
 import FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
+
+from .i18n import tr
 
 _router = None
 

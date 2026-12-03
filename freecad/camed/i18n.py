@@ -1,14 +1,12 @@
 """Use FreeCAD's Qt translator; English is the untranslated source language."""
 
+import sys
 from pathlib import Path
 
 
 def tr(source):
-    try:
-        import FreeCAD as App
-    except ImportError:
-        return source
-    translate = getattr(getattr(App, 'Qt', None), 'translate', None)
+    app = sys.modules.get('FreeCAD')
+    translate = getattr(getattr(app, 'Qt', None), 'translate', None)
     return translate('CAMed', source) if callable(translate) else source
 
 

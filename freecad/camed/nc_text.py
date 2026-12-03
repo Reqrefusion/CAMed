@@ -32,11 +32,11 @@ def _unnumbered_block(line):
     value = float(number[2])
     if value < 0 or not value.is_integer():
         return prefix, body, ''
-    word_offsets = offsets[word_start:word_start + number.end()]
-    gaps = (line[left + 1:right] for left, right in pairwise(word_offsets))
+    word_offsets = offsets[word_start : word_start + number.end()]
+    gaps = (line[left + 1 : right] for left, right in pairwise(word_offsets))
     comments = ''.join(gap for gap in gaps if gap.strip())
-    body = line[prefix_end:word_offsets[0]] + comments + line[word_offsets[-1] + 1:].lstrip()
-    return prefix, body, code[number.end():]
+    body = line[prefix_end : word_offsets[0]] + comments + line[word_offsets[-1] + 1 :].lstrip()
+    return prefix, body, code[number.end() :]
 
 
 def renumber(source, start=10, step=10):

@@ -1,4 +1,5 @@
 """Real stock dialog controls with an isolated document adapter."""
+
 import os
 import unittest
 from types import SimpleNamespace
@@ -17,13 +18,16 @@ class StockFormQtTests(unittest.TestCase):
 
     def dialog(self, spec, *, live=True, existing=True):
         from PySide import QtWidgets
+
         from freecad.camed import stock_panel, stock_tool
 
         stock = SimpleNamespace(Visibility=True)
         job = SimpleNamespace(Stock=stock if existing else None)
         owner = SimpleNamespace(
             document=Mock(UndoMode=int(live), HasPendingTransaction=False),
-            job=job, is_current=lambda: True, sync_scene=Mock(),
+            job=job,
+            is_current=lambda: True,
+            sync_scene=Mock(),
         )
 
         def apply(definition, **kwargs):
@@ -34,7 +38,9 @@ class StockFormQtTests(unittest.TestCase):
         with (
             patch.object(stock_tool.Gui, 'getMainWindow', return_value=None),
             patch.object(stock_panel, 'load_definition', return_value=spec),
-            patch.object(stock_panel, 'stock_rotation', return_value=SimpleNamespace(isIdentity=lambda: True)),
+            patch.object(
+                stock_panel, 'stock_rotation', return_value=SimpleNamespace(isIdentity=lambda: True)
+            ),
         ):
             dialog = stock_tool.StockDialog(owner)
         dialog.show()

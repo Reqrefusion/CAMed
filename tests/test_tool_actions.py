@@ -5,6 +5,7 @@ import types
 import unittest
 from contextlib import contextmanager
 from unittest.mock import Mock, patch
+
 from freecad.camed import tool_creation
 
 
@@ -54,11 +55,7 @@ class ToolCreationTests(unittest.TestCase):
         library.browser.get_tool_no_from_current_library.return_value = 7
         with patch.dict(
             sys.modules,
-            {
-                'Path.Tool.library.ui.editor': types.SimpleNamespace(
-                    LibraryEditor=Mock(return_value=library)
-                )
-            },
+            {'Path.Tool.library.ui.editor': types.SimpleNamespace(LibraryEditor=Mock(return_value=library))},
         ):
             self.assertEqual(tool_creation._create_bit(None), (new, 7))
         library._on_add_toolbit_requested.assert_called_once()

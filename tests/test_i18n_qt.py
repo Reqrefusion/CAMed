@@ -1,10 +1,10 @@
 """Exercise the compiled Qt catalog through FreeCAD.Qt.translate."""
 
 import os
-from pathlib import Path
 import sys
 import types
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 
@@ -21,19 +21,17 @@ class TranslationQtTests(unittest.TestCase):
 
     def test_qt_catalog_translates_labels_errors_and_preserves_generated_code(self):
         from PySide import QtCore
-        from freecad.camed.i18n import tr
-        from freecad.camed.cycle_builder import build_block, CycleSpec
-        from freecad.camed.validation import preview
-        from freecad.camed.info_state import diagnostic, readout
         from test_cycle_tool_qt import CycleToolQtTests
+
+        from freecad.camed.cycle_builder import CycleSpec, build_block
+        from freecad.camed.i18n import tr
+        from freecad.camed.info_state import diagnostic, readout
+        from freecad.camed.validation import preview
 
         source = build_block(CycleSpec())
         self.assertEqual(tr('Insert code'), 'Insert code')
         translator = QtCore.QTranslator()
-        catalog = (
-            Path(__file__).resolve().parents[1]
-            / 'freecad/camed/resources/translations/CAMed_tr.qm'
-        )
+        catalog = Path(__file__).resolve().parents[1] / 'freecad/camed/resources/translations/CAMed_tr.qm'
         self.assertTrue(translator.load(str(catalog)))
         self.app.installTranslator(translator)
         try:
