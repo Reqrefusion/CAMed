@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Turan Furkan Topak
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
 """Build editor blocks with FreeCAD's original drilling toolpath generator."""
 
 import math
@@ -26,12 +29,19 @@ class CycleSpec:
     tool_number: int | None = None
 
     def validate(self):
+        self._validate_choice()
+        self._validate_values()
+        self._validate_cut()
+
+    def _validate_choice(self):
         if self.cycle not in CYCLES or self.return_mode not in (98, 99):
             raise ValueError(tr('Invalid drilling cycle or return mode.'))
         if self.tool_number is not None and (
             type(self.tool_number) is not int or not 0 <= self.tool_number <= MAX_TOOL_NUMBER
         ):
             raise ValueError(tr('Enter a valid CAM tool number.'))
+
+    def _validate_values(self):
         if not 1 <= len(self.holes) <= 1000:
             raise ValueError(tr('Enter between 1 and 1000 hole positions.'))
         if any(len(point) != 2 for point in self.holes):
@@ -53,6 +63,8 @@ class CycleSpec:
             raise ValueError(tr('Clearance Z must be at or above the retract plane R.'))
         if self.feed <= 0:
             raise ValueError(tr('Feed rate F must be greater than zero.'))
+
+    def _validate_cut(self):
         if self.cycle in (73, 83):
             if self.peck <= 0 or self.retract - self.peck >= self.retract:
                 raise ValueError(tr('Peck depth Q must be greater than zero.'))
@@ -78,9 +90,8 @@ def insertion_context(source, position):
     return start, context
 
 
-def build_block(spec, context=None):
-    spec.validate()
-    spec = replace(
+def _at_output_precision(spec):
+    return replace(
         spec,
         depth=round(spec.depth, CYCLE_DECIMALS),
         retract=round(spec.retract, CYCLE_DECIMALS),
@@ -90,27 +101,16 @@ def build_block(spec, context=None):
         dwell=round(spec.dwell, CYCLE_DECIMALS),
         holes=tuple((round(x, CYCLE_DECIMALS), round(y, CYCLE_DECIMALS)) for x, y in spec.holes),
     )
-    spec.validate()
-    if context is not None and context.ended:
-        raise ValueError(tr('Cannot insert a cycle after the program end.'))
-    if context is not None and context.modal_motion in CYCLES:
-        raise ValueError(tr('End the current cycle with G80 first.'))
+
+
+def _generated_lines(spec):
     try:
+        import FreeCAD as App
         import Part
         from Path.Base.Generator import drill
-
-        import FreeCAD as App
     except ImportError as error:
         raise ValueError(tr('Could not load the FreeCAD drilling generator.')) from error
-    clearance = f'G0 Z{format_number(spec.clearance, decimals=CYCLE_DECIMALS)}'
-    lines = [
-        '(Drilling cycle)',
-        'G21 G90 G17',
-        clearance,
-    ]
-    if spec.tool_number is not None:
-        lines.append(f'T{spec.tool_number} M6')
-    lines.append(f'G{spec.return_mode}')
+    lines = []
     for x, y in spec.holes:
         edge = Part.makeLine(App.Vector(x, y, spec.clearance), App.Vector(x, y, spec.depth))
         commands = drill.generate(
@@ -125,22 +125,47 @@ def build_block(spec, context=None):
         params = dict(commands[0].Parameters, F=spec.feed)
         words = (f"{word}{format_number(value, decimals=CYCLE_DECIMALS)}" for word, value in params.items())
         lines.append(" ".join((commands[0].Name, *words)))
+    return lines
+
+
+def _restore_line(context):
+    scale = context.scale
+    restore = [
+        f'G{20 if scale == 25.4 else 21}',
+        f'G{90 if context.absolute else 91}',
+        f'G{context.plane}',
+        f'G{context.retract_mode}',
+    ]
+    if context.modal_motion in (0, 1, 2, 3):
+        restore.append(f'G{context.modal_motion}')
+    if context.feed is not None:
+        restore.append('F' + format_number(context.feed / scale))
+    return ' '.join(restore)
+
+
+def build_block(spec, context=None):
+    spec.validate()
+    spec = _at_output_precision(spec)
+    spec.validate()
+    if context is not None and context.ended:
+        raise ValueError(tr('Cannot insert a cycle after the program end.'))
+    if context is not None and context.modal_motion in CYCLES:
+        raise ValueError(tr('End the current cycle with G80 first.'))
+    clearance = f'G0 Z{format_number(spec.clearance, decimals=CYCLE_DECIMALS)}'
+    lines = [
+        '(Drilling cycle)',
+        'G21 G90 G17',
+        clearance,
+    ]
+    if spec.tool_number is not None:
+        lines.append(f'T{spec.tool_number} M6')
+    lines.append(f'G{spec.return_mode}')
+    lines.extend(_generated_lines(spec))
     lines.extend(['G80', clearance])
     # Preserve the program's units, distance mode, plane, return mode and feed.
     # Positions intentionally end at the last hole, at the explicit safe Z.
     if context is not None:
-        scale = context.scale
-        restore = [
-            f'G{20 if scale == 25.4 else 21}',
-            f'G{90 if context.absolute else 91}',
-            f'G{context.plane}',
-            f'G{context.retract_mode}',
-        ]
-        if context.modal_motion in (0, 1, 2, 3):
-            restore.append(f'G{context.modal_motion}')
-        if context.feed is not None:
-            restore.append('F' + format_number(context.feed / scale))
-        lines.append(' '.join(restore))
+        lines.append(_restore_line(context))
     lines.append('(End drilling cycle)')
     text = '\n'.join(lines) + '\n'
     checked = preview(text)

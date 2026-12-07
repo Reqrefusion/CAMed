@@ -1,13 +1,15 @@
+# Copyright (c) 2026 Turan Furkan Topak
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
 """Reuse CAM's editor, native Path renderer and OpenGL CAM simulator."""
 
 from contextlib import contextmanager
 
+import FreeCAD as App
 import FreeCADGui as Gui
 from Path.Main.Gui.Editor import CodeEditor
 from PathScripts import PathUtils
 from PySide import QtCore, QtWidgets
-
-import FreeCAD as App
 
 from . import nc_document
 from .i18n import tr

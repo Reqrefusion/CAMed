@@ -1,10 +1,12 @@
+# Copyright (c) 2026 Turan Furkan Topak
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
 """CAMed projects: native CAM resources prepared behind the UI."""
 
+import FreeCAD as App
 import FreeCADGui as Gui
 from PathScripts import PathUtils
 from PySide import QtWidgets
-
-import FreeCAD as App
 
 from .i18n import tr
 from .transactions import document_transaction

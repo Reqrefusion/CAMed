@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Turan Furkan Topak
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
 """Scope File > Open/Save/Save As to G-code while a CAMed program is active.
 
 Original FreeCAD commands remain registered and connected. Their visible

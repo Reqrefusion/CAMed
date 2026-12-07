@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Turan Furkan Topak
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
 """Native FreeCAD Path objects for NC text; no model-based CAM operation."""
 
 from .i18n import tr

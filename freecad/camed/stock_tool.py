@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Turan Furkan Topak
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
 """Stock setup as a standalone toolbar tool; reuse the existing stock form."""
 
 import FreeCADGui as Gui

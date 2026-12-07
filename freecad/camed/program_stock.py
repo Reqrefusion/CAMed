@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Turan Furkan Topak
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
 """Estimate imported NC stock using FreeCAD's own motion-edge geometry."""
 
 import math
@@ -7,10 +10,9 @@ from .stock_definition import StockDefinition
 
 
 def estimate_definition(result, job):
+    import FreeCAD as App
     import Path
     from Path import Geom
-
-    import FreeCAD as App
 
     from .tool_backend import controllers
 

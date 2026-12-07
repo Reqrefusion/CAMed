@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Turan Furkan Topak
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
 """Keep source persistence separate from the replaceable native preview."""
 
 from .i18n import tr

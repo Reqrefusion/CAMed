@@ -1,11 +1,13 @@
+# Copyright (c) 2026 Turan Furkan Topak
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
 """Reuse FreeCAD's native box/cylinder stock factories and persistence."""
 
 import json
 import math
 
-from Path.Main import Stock as NativeStock
-
 import FreeCAD as App
+from Path.Main import Stock as NativeStock
 
 from .i18n import tr
 from .stock_definition import StockDefinition

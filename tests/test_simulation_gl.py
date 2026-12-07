@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Turan Furkan Topak
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
 """GL stream/lifecycle tests with a strict fake engine; no Qt/GL rendering."""
 
 import importlib

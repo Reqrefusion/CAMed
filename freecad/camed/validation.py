@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Turan Furkan Topak
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
 """Public source-to-preview API; preserve source text and valid-prefix behavior."""
 
 from .gcode_model import BlockState, Preview

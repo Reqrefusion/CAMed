@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Turan Furkan Topak
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
 """Theme-aware NC word colors with per-block modal motion state."""
 
 from itertools import groupby

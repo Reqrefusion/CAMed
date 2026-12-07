@@ -1,8 +1,10 @@
+# Copyright (c) 2026 Turan Furkan Topak
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
 from pathlib import Path
 
-import FreeCADGui as Gui
-
 import FreeCAD as App
+import FreeCADGui as Gui
 
 from .editor_actions import ACTION_SPECS, action_groups
 from .i18n import register_translations, tr

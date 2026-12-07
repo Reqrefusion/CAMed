@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Turan Furkan Topak
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
 """Preview results and source-block snapshots shared by parser and UI."""
 
 from __future__ import annotations

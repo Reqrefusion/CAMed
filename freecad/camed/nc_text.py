@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Turan Furkan Topak
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
 """Pure NC text edits; no FreeCAD or Qt dependency."""
 
 from itertools import pairwise

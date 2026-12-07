@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Turan Furkan Topak
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
 """Commands exposed in CAMed menus; search is available through shortcuts."""
 
 from .i18n import tr

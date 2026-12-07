@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Turan Furkan Topak
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
 """Real Qt tests for selection-scoped CNC text edits and a button-free editor."""
 
 import os

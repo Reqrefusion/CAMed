@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Turan Furkan Topak
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
 """Update Qt TS catalogs from literal tr() calls. Run lrelease to compile QM files."""
 
 import ast

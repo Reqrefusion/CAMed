@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Turan Furkan Topak
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
 """Source block boundaries in the native GL simulator's discrete timeline.
 
 Mirror PathSimulator/AppGL/MillPathSegment's step counts, not line percentages

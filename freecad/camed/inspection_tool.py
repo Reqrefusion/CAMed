@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Turan Furkan Topak
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
 """Section navigation and hover help around FreeCAD's existing CodeEditor."""
 
 from bisect import bisect_right

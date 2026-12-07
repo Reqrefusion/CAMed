@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Turan Furkan Topak
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
 """Validate a complete immutable input before touching the native GL engine.
 
 Python exceptions cannot recover a native renderer crash. Never reset its last

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Turan Furkan Topak
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
 """Exercise the installed FreeCAD Python expander; adapt the native Path types for the test.
 Set FREECAD_CAM_ROOT to the distribution's Mod/CAM directory to enable.
 """

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Turan Furkan Topak
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
 """Shared preconditions and safe shutdown for editor-opening commands."""
 
 from .i18n import tr

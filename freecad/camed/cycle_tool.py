@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Turan Furkan Topak
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
 """Editor-owned canned-cycle form, backed by the native CAM drill generator."""
 
 from PySide import QtCore, QtGui, QtWidgets
@@ -123,7 +126,7 @@ class CycleDialog(QtWidgets.QDialog):
         row = QtWidgets.QHBoxLayout()
         self.add_button = QtWidgets.QPushButton(tr('Add hole'), self)
         self.add_button.setAutoDefault(False)
-        self.add_button.clicked.connect(lambda: self.add_hole())
+        self.add_button.clicked.connect(self.add_hole_clicked)
         self.remove_button = QtWidgets.QPushButton(tr('Remove selected'), self)
         self.remove_button.setAutoDefault(False)
         self.remove_button.clicked.connect(self.remove_hole)
@@ -201,6 +204,10 @@ class CycleDialog(QtWidgets.QDialog):
         self.cutting_form.setRowVisible(self.peck, cycle in (73, 83))
         self.cutting_form.setRowVisible(self.dwell, cycle == 82)
         self.schedule()
+
+    def add_hole_clicked(self):
+        # Qt passes clicked(bool); ignore it so new holes copy the previous row.
+        self.add_hole()
 
     def add_hole(self, x=None, y=None):
         row = self.holes.rowCount()

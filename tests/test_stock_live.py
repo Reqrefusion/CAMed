@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Turan Furkan Topak
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
 """Live stock and Cancel semantics with stub widgets; no GUI rendering."""
 
 import importlib

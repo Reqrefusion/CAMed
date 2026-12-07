@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Turan Furkan Topak
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
 """Exercise the compiled Qt catalog through FreeCAD.Qt.translate."""
 
 import os

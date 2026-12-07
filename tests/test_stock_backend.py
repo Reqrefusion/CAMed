@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Turan Furkan Topak
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
 """Native stock factory integration checks with stubs, not FreeCAD runtime."""
 
 import importlib

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Turan Furkan Topak
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
 """Opt-in tests using real FreeCAD documents and undo transactions.
 Run with the FreeCAD distribution's python.exe and tests/run_freecad_checks.py.
 """

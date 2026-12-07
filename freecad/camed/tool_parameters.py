@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Turan Furkan Topak
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
 """Open FreeCAD's full ToolBit parameter dialog, applying accepted edits only."""
 
 from copy import deepcopy
@@ -37,11 +40,10 @@ def _apply_parameters(document, tool, edited):
 
 
 def edit_parameters(owner, controller, parent, *, feeds_speeds=False):
+    import FreeCAD as App
     from Path.Tool.toolbit import ToolBit
     from Path.Tool.toolbit.ui.editor import ToolBitEditor
     from PySide import QtWidgets
-
-    import FreeCAD as App
 
     require_idle()
     if owner.shutting_down or not owner.is_current():

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Turan Furkan Topak
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
 """Adapt normalized source cycles to FreeCAD's own drill-cycle expander."""
 
 import math

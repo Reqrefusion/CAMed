@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Turan Furkan Topak
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
 """Bind native CAM controllers to consecutive G-code tool sections."""
 
 from collections import Counter

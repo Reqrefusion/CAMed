@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Turan Furkan Topak
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
 """Follow existing NC documents without running GUI work inside document callbacks."""
 
 from .i18n import tr
@@ -7,10 +10,9 @@ _tracker = None
 
 class DocumentFollower:
     def __init__(self):
+        import FreeCAD as App
         import FreeCADGui as Gui
         from PySide import QtCore
-
-        import FreeCAD as App
 
         self.following = True
         self.active = True
@@ -75,9 +77,8 @@ class DocumentFollower:
         )
 
     def sync(self):
-        import FreeCADGui as Gui
-
         import FreeCAD as App
+        import FreeCADGui as Gui
 
         from . import panel
 

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Turan Furkan Topak
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
 """Stock coordinates and input validation, independent of FreeCAD/Qt."""
 
 import math

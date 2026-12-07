@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Turan Furkan Topak
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
 """Reuse the library's native New Toolbit flow, then attach it to this Job."""
 
 from .editor_lifecycle import require_idle

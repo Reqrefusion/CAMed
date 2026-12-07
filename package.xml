@@ -2,8 +2,8 @@
 <package format="1" xmlns="https://wiki.freecad.org/Package_Metadata">
   <name>CAMed</name>
   <description>G-code editor with stock setup, native FreeCAD tools and machining simulation.</description>
-  <version>beta</version>
-  <date>2026-11-27</date>
+  <version>0.2.0</version>
+  <date>2026-12-07</date>
   <license file="LICENSE">LGPL-2.1-or-later</license>
   <icon>freecad/camed/resources/icons/editor.svg</icon>
   <url type="repository" branch="main">https://github.com/Reqrefusion/CAMed</url>

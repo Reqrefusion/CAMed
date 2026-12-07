@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Turan Furkan Topak
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
 """Live G-code bridge to FreeCAD's native OpenGL CAM simulator.
 
 The public GL API builds a snapshot, and its native Qt controls play/pause it.

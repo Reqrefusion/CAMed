@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Turan Furkan Topak
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
 """Real Qt/FreeCAD document handoffs; no interaction with the user's FreeCAD."""
 
 import os

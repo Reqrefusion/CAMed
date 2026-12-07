@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Turan Furkan Topak
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
 """Opt-in real Qt lifecycle regression checks, with a FreeCADGui adapter."""
 
 import os
@@ -11,9 +14,8 @@ from unittest.mock import Mock, patch
 class InspectionQtTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        from PySide import QtTest, QtWidgets
-
         import FreeCAD as App
+        from PySide import QtTest, QtWidgets
 
         cls.App = App
         cls.QtTest = QtTest

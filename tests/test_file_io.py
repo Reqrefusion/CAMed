@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Turan Furkan Topak
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
 """Check plain-source preservation and failure-safe writes without FreeCAD/Qt."""
 
 import importlib
