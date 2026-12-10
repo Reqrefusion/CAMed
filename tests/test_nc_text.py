@@ -78,3 +78,9 @@ class NCTextTests(unittest.TestCase):
     def test_number_removal_preserves_empty_input(self):
         for source in ('', '\n', '  \n\t'):
             self.assertEqual(remove_numbers(source), source)
+
+    def test_negative_fractional_or_empty_n_words_are_left_untouched(self):
+        for source in ('N G0 Z5', 'N-5 G0 Z5', 'N10.5 G0 Z5'):
+            with self.subTest(source=source):
+                self.assertEqual(remove_numbers(source), source)
+                self.assertEqual(renumber(source), source)

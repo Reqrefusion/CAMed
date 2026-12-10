@@ -212,6 +212,17 @@ class FileIOTests(unittest.TestCase):
         self.assertEqual(self.target.read_bytes(), original)
         self.assertEqual(list(self.target.parent.iterdir()), [self.target])
 
+    def test_save_to_new_destination_uses_utf8_and_lf(self):
+        self.io.write_source(str(self.target), 'G1 X1\r\nG0 Z5', preserve_format=True)
+        self.assertEqual(self.target.read_bytes(), b'G1 X1\nG0 Z5')
+
+    def test_save_preserves_a_file_without_any_line_break(self):
+        self.target.write_bytes(b'G1 X1')
+        self.operation.CAMEditorGCodePath = str(self.target)
+        self.operation.GCodeSource = 'G1 X1\nG0 Z5'
+        self.io.save_operation(self.operation, self.target)
+        self.assertEqual(self.target.read_bytes(), b'G1 X1\nG0 Z5')
+
     def test_turkish_ansi_nc_file_is_decoded(self):
         source = "%1049\n(YÜZEY TIRAŞLAMA)\nG0X1\n"
         self.target.write_bytes(source.encode("cp1254"))
