@@ -39,7 +39,7 @@ class StockFormQtTests(unittest.TestCase):
 
         owner.apply_stock = Mock(side_effect=apply)
         with (
-            patch.object(stock_tool.Gui, 'getMainWindow', return_value=None),
+            patch.object(stock_tool.Gui, 'getMainWindow', return_value=None, create=True),
             patch.object(stock_panel, 'load_definition', return_value=spec),
             patch.object(
                 stock_panel, 'stock_rotation', return_value=SimpleNamespace(isIdentity=lambda: True)

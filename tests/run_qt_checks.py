@@ -5,9 +5,8 @@
 
 import os
 import sys
-import unittest
 
-from freecad_test_environment import configure_test_paths
+from freecad_test_environment import configure_test_paths, run_suite
 
 
 def main():
@@ -20,9 +19,7 @@ def main():
 
     sys.modules.setdefault('PySide', PySide6)
     os.environ['CAMEDITOR_QT_TESTS'] = '1'
-    suite = unittest.defaultTestLoader.discover(str(root / 'tests'), pattern='test_*_qt.py')
-    result = unittest.TextTestRunner(verbosity=2).run(suite)
-    return 0 if result.wasSuccessful() else 1
+    return run_suite(root, 'test_*_qt.py')
 
 
 if __name__ == '__main__':

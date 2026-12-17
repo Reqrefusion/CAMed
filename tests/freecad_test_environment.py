@@ -26,3 +26,12 @@ def configure_test_paths():
 
     assert Path(camed.__file__).resolve() == (root / 'freecad/camed/__init__.py').resolve()
     return root
+
+
+def run_suite(root, pattern):
+    # FreeCAD startup can remove unittest from the entry script's globals.
+    import unittest
+
+    suite = unittest.defaultTestLoader.discover(str(root / 'tests'), pattern=pattern)
+    result = unittest.TextTestRunner(verbosity=2).run(suite)
+    return 0 if result.wasSuccessful() else 1
